@@ -1,2105 +1,227 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import logo from "../../assets/img/accounting-logo.png";
 import logotop from "../../assets/img/accounting-top-logo.png";
 import google from "../../assets/google-play.png";
-const fontStyle = `
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap');
-`;
-const HC = {
-  navy: "#0f172a",
-  indigo: "#6366f1",
-  indigoHover: "#4f46e5",
-  indigoLight: "#eef2ff",
-  cream: "#f8fafc",
-  creamMid: "#f1f5f9",
-  creamDark: "#e2e8f0",
-  text: "#0f172a",
-  textMid: "#475569",
-  textMuted: "#94a3b8",
+
+/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+const P = {
+  purple: "#7c4dff",
+  purpleDark: "#6636e8",
+  purpleLight: "#f1eaff",
+  purpleMid: "#e4d7ff",
+  page: "#dde1ea",
   white: "#ffffff",
+  ink: "#111827",
+  text: "#4b5563",
+  muted: "#9ca3af",
+  line: "#eef0f4",
 };
 
-/* Add these two families alongside your existing Barlow import.
-   Put this <style> once near the top of the component (or merge into fontStyle). */
-const heroFontStyle = `
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Lato:wght@300;400;600;700;900&display=swap');
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+  .gd-page { min-height:100vh; background:${P.page}; padding:40px 24px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
+  .gd-frame { max-width:1180px; margin:0 auto; background:${P.white}; border-radius:28px; overflow:hidden; display:grid; grid-template-columns:220px minmax(0,1fr) 290px; height:min(760px, calc(100vh - 80px)); min-height:620px; box-shadow:0 20px 60px rgba(30,41,59,.12); }
+  .gd-side { padding:28px 22px 22px; display:flex; flex-direction:column; border-right:1px solid ${P.line}; overflow-y:auto; }
+  .gd-main { background:#f7f7fb; padding:22px 18px 0; overflow-y:auto; }
+  .gd-right { padding:22px 20px; border-left:1px solid ${P.line}; overflow-y:auto; }
+
+  .gd-group { font-size:10px; color:${P.muted}; margin:22px 0 8px; }
+  .gd-nav { display:flex; align-items:center; gap:12px; width:100%; padding:9px 4px; background:none; border:none; font:500 11.5px 'Poppins',sans-serif; color:${P.text}; cursor:pointer; text-align:left; border-radius:8px; }
+  .gd-nav:hover, .gd-nav.active { color:${P.purple}; }
+  .gd-nav:focus-visible, .gd-btn:focus-visible, .gd-chip:focus-visible { outline:2px solid ${P.purple}; outline-offset:2px; }
+  .gd-nav .ico { width:18px; text-align:center; font-size:14px; }
+
+  .gd-contact { margin-top:auto; border-radius:16px; background:${P.white}; box-shadow:0 8px 24px rgba(30,41,59,.12); padding:14px; text-align:center; }
+
+  .gd-card { border-radius:12px; padding:26px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(30,41,59,.08); overflow:hidden; position:relative; }
+  .gd-card h2 { font-size:clamp(1.3rem,2.4vw,1.75rem); line-height:1.25; font-weight:500; margin:0 0 14px; }
+  .gd-card p { font-size:11px; line-height:1.6; margin:0 0 18px; max-width:300px; }
+
+  .gd-btn { border:none; border-radius:6px; padding:10px 18px; font:600 11px 'Poppins',sans-serif; cursor:pointer; transition:transform .15s, background .15s; }
+  .gd-btn:hover { transform:translateY(-1px); }
+  .gd-btn.white { background:${P.white}; color:${P.ink}; }
+  .gd-btn.purple { background:${P.purple}; color:${P.white}; }
+  .gd-btn.purple:hover { background:${P.purpleDark}; }
+  .gd-btn.soft { background:${P.purpleMid}; color:${P.purple}; width:100%; padding:11px; }
+
+  .gd-label { font-size:9px; color:${P.muted}; margin:18px 0 8px; letter-spacing:.04em; }
+  .gd-avatars { display:flex; align-items:center; }
+  .gd-avatars img { width:26px; height:26px; border-radius:50%; border:2px solid #fff; object-fit:cover; margin-left:-6px; }
+  .gd-avatars img:first-child { margin-left:0; }
+  .gd-plus { width:26px; height:26px; border-radius:50%; border:1px dashed ${P.muted}; background:none; color:${P.muted}; margin-left:6px; cursor:pointer; font-size:13px; line-height:1; }
+
+  .gd-input { display:flex; align-items:center; border:1px solid ${P.line}; border-radius:10px; padding:4px 6px 4px 12px; box-shadow:0 2px 6px rgba(30,41,59,.05); }
+  .gd-input input { flex:1; border:none; outline:none; font:400 11px 'Poppins',sans-serif; min-width:0; background:transparent; }
+
+  .gd-store { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; box-shadow:0 4px 14px rgba(30,41,59,.1); background:#fff; }
+
+  .gd-art { flex-shrink:0; position:relative; width:230px; height:130px; }
+
+  @media (max-width: 1060px) {
+    .gd-frame { grid-template-columns:200px minmax(0,1fr); height:auto; }
+    .gd-right { grid-column:1 / -1; border-left:none; border-top:1px solid ${P.line}; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0 28px; }
+    .gd-main, .gd-side { max-height:none; }
+  }
+  @media (max-width: 720px) {
+    .gd-page { padding:12px; }
+    .gd-frame { grid-template-columns:1fr; border-radius:20px; }
+    .gd-side { border-right:none; border-bottom:1px solid ${P.line}; padding:18px; }
+    .gd-contact { display:none; }
+    .gd-card { flex-direction:column; align-items:flex-start; }
+    .gd-art { align-self:center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gd-btn { transition:none; } }
 `;
-/* ─── Design Tokens ────────────────────────────────────────────────────── */
-const C = {
-  ink: "#085041", // deep teal (was deep navy)
-  ink2: "#0F6E56", // mid teal (was mid navy)
-  surface: "#F0FAF6", // cool light teal bg (was cool light blue)
-  white: "#FFFFFF",
-  green: "#1D9E75", // primary accent (was orange)
-  greenD: "#0F6E56", // darker accent
-  greenL: "#E1F5EE", // light tint
-  steel: "#64748B",
-  border: "#E2E8F0",
-  text: "#1E293B",
-  muted: "#64748B",
-};
 
-/* ─── Scroll helper ─────────────────────────────────────────────────────── */
-const scrollTo = (id) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+/* ─── Little pieces ──────────────────────────────────────────────────────── */
+const avatar = (n) => `https://i.pravatar.cc/60?img=${n}`;
 
-/* ─── Mock Invoice UI ───────────────────────────────────────────────────── */
-function MockInvoice() {
+function Avatars({ ids, onAdd }) {
   return (
-    <div
-      style={{
-        background: HC.white,
-        borderRadius: 16,
-        boxShadow: "0 32px 80px rgba(15,23,42,0.14)",
-        overflow: "hidden",
-        fontFamily: "'Lato', sans-serif",
-        border: `1px solid ${HC.creamDark}`,
-        maxWidth: 520,
-        width: "100%",
-      }}
-    >
-      {/* Chrome bar */}
-      <div
-        style={{
-          background: HC.creamMid,
-          padding: "10px 16px",
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-        }}
-      >
-        {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-          <span
-            key={c}
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: "50%",
-              background: c,
-              display: "inline-block",
-            }}
-          />
-        ))}
-        <div
-          style={{
-            flex: 1,
-            background: HC.white,
-            borderRadius: 6,
-            height: 22,
-            margin: "0 12px",
-            display: "flex",
-            alignItems: "center",
-            paddingLeft: 10,
-          }}
-        >
-          <span style={{ fontSize: 11, color: HC.textMuted }}>
-            gerboai.com/accounting/INV-2024
-          </span>
-        </div>
-      </div>
-
-      {/* Invoice header */}
-      <div
-        style={{
-          padding: "20px 24px 16px",
-          borderBottom: `2px solid ${HC.indigo}`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 6,
-              }}
-            >
-              <span style={{ fontSize: 20 }}>🧾</span>
-              <span
-                style={{
-                  fontFamily: "'Playfair Display', serif",
-                  fontWeight: 700,
-                  fontSize: 18,
-                  color: HC.navy,
-                }}
-              >
-                GerboAI
-              </span>
-            </div>
-            <p style={{ fontSize: 12, color: HC.textMuted, margin: 0 }}>
-              Mokoena Accounting Inc.
-            </p>
-            <p style={{ fontSize: 11, color: HC.textMuted, margin: 0 }}>
-              Johannesburg, South Africa
-            </p>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <div
-              style={{
-                background: "#DCFCE7",
-                color: "#16A34A",
-                fontSize: 11,
-                fontWeight: 700,
-                padding: "3px 10px",
-                borderRadius: 99,
-                marginBottom: 6,
-              }}
-            >
-              PAID
-            </div>
-            <p
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontWeight: 700,
-                fontSize: 20,
-                color: HC.navy,
-                margin: 0,
-              }}
-            >
-              INV-0087
-            </p>
-            <p style={{ fontSize: 11, color: HC.textMuted, margin: 0 }}>
-              Issued 28 Mar 2025
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Line items */}
-      <div style={{ padding: "0 24px" }}>
-        <table
-          style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}
-        >
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${HC.creamDark}` }}>
-              {["Description", "Qty", "Unit Price", "Total"].map((h) => (
-                <th
-                  key={h}
-                  style={{
-                    padding: "10px 0 8px",
-                    color: HC.textMuted,
-                    fontWeight: 600,
-                    textAlign: h === "Description" ? "left" : "right",
-                    fontSize: 11,
-                  }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              {
-                desc: "Monthly Bookkeeping (Apr)",
-                qty: 1,
-                unit: "R2 800.00",
-                total: "R2 800.00",
-              },
-              {
-                desc: "VAT Return Preparation",
-                qty: 1,
-                unit: "R950.00",
-                total: "R950.00",
-              },
-              {
-                desc: "Annual Financial Statements",
-                qty: 1,
-                unit: "R4 500.00",
-                total: "R4 500.00",
-              },
-              {
-                desc: "Tax Advisory Consultation (2h)",
-                qty: 2,
-                unit: "R750.00",
-                total: "R1 500.00",
-              },
-            ].map((r, i) => (
-              <tr key={i} style={{ borderBottom: `1px solid ${HC.creamDark}` }}>
-                <td style={{ padding: "9px 0", color: HC.text }}>{r.desc}</td>
-                <td
-                  style={{
-                    padding: "9px 0",
-                    textAlign: "right",
-                    color: HC.textMuted,
-                  }}
-                >
-                  {r.qty}
-                </td>
-                <td
-                  style={{
-                    padding: "9px 0",
-                    textAlign: "right",
-                    color: HC.textMuted,
-                  }}
-                >
-                  {r.unit}
-                </td>
-                <td
-                  style={{
-                    padding: "9px 0",
-                    textAlign: "right",
-                    fontWeight: 600,
-                    color: HC.navy,
-                  }}
-                >
-                  {r.total}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Totals */}
-      <div
-        style={{
-          padding: "12px 24px 20px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
-          gap: 4,
-        }}
-      >
-        {[
-          ["Subtotal", "R9 750.00"],
-          ["VAT (15%)", "R1 462.50"],
-        ].map(([l, v]) => (
-          <div key={l} style={{ display: "flex", gap: 32, fontSize: 12 }}>
-            <span style={{ color: HC.textMuted }}>{l}</span>
-            <span style={{ color: HC.text, minWidth: 80, textAlign: "right" }}>
-              {v}
-            </span>
-          </div>
-        ))}
-        <div
-          style={{
-            display: "flex",
-            gap: 32,
-            background: HC.navy,
-            borderRadius: 8,
-            padding: "6px 14px",
-            marginTop: 6,
-          }}
-        >
-          <span
-            style={{
-              color: "rgba(255,255,255,0.7)",
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            Total Due
-          </span>
-          <span
-            style={{
-              color: HC.white,
-              fontWeight: 800,
-              fontSize: 15,
-              minWidth: 80,
-              textAlign: "right",
-            }}
-          >
-            R11 212.50
-          </span>
-        </div>
-      </div>
+    <div className="gd-avatars">
+      {ids.map((n) => (
+        <img key={n} src={avatar(n)} alt="" />
+      ))}
+      {onAdd && (
+        <button className="gd-plus" onClick={onAdd} aria-label="Add">
+          +
+        </button>
+      )}
     </div>
   );
 }
 
-/* ─── Navbar (restyled to match light hero) ──────────────────────────────── */
-function Navbar({ onLogin, onRegister }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-
-  useEffect(() => {
-    const fn = () => { if (window.innerWidth > 768) setOpen(false); };
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const links = ["features", "pricing", "testimonials", "faq"];
-
-  const handleNavLink = (id) => {
-    scrollTo(id);
-    setOpen(false);
-  };
-
+/* Art for the purple card: stacked ellipses + two "people" */
+function ArtPurple() {
   return (
-    <nav
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        background: HC.cream,
-        borderBottom: `1px solid ${HC.creamDark}`,
-        transition: "box-shadow .2s",
-        boxShadow: scrolled ? "0 4px 20px rgba(15,23,42,0.08)" : "none",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "0 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 60,
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              background: "transparent",
-              width: 160,
-              borderRadius: 8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <img src={logotop} alt="GerboAI" style={{ maxWidth: "100%" }} />
-          </div>
-        </div>
-
-        {/* Desktop links */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => scrollTo(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Desktop CTA */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button
-              onClick={onLogin}
-              style={{
-                background: "none",
-                border: `1px solid ${HC.creamDark}`,
-                borderRadius: 8,
-                padding: "7px 18px",
-                color: HC.textMid,
-                fontSize: 13,
-                fontFamily: "'Lato', sans-serif",
-                fontWeight: 600,
-                cursor: "pointer",
-                transition: "border-color .15s, color .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = HC.navy;
-                e.currentTarget.style.color = HC.navy;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = HC.creamDark;
-                e.currentTarget.style.color = HC.textMid;
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={onRegister}
-              style={{
-                background: HC.indigo,
-                border: "none",
-                borderRadius: 8,
-                padding: "8px 20px",
-                color: HC.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(99,102,241,0.3)",
-                transition: "background .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = HC.indigoHover)}
-              onMouseLeave={(e) => (e.currentTarget.style.background = HC.indigo)}
-            >
-              Start Free →
-            </button>
-          </div>
-        )}
-
-        {/* Hamburger button (mobile only) */}
-        {isMobile && (
-          <button
-            onClick={() => setOpen(!open)}
-            style={{
-              background: "none",
-              border: `1px solid ${HC.creamDark}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              gap: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            aria-label="Toggle menu"
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{
-                  display: "block",
-                  width: 22,
-                  height: 2,
-                  background: HC.navy,
-                  borderRadius: 2,
-                  transition: "transform .2s, opacity .2s",
-                  transformOrigin: "center",
-                  transform:
-                    open && i === 0 ? "translateY(7px) rotate(45deg)"
-                    : open && i === 1 ? "scaleX(0)"
-                    : open && i === 2 ? "translateY(-7px) rotate(-45deg)"
-                    : "none",
-                  opacity: open && i === 1 ? 0 : 1,
-                }}
-              />
-            ))}
-          </button>
-        )}
-      </div>
-
-      {/* Mobile dropdown menu */}
-      {isMobile && (
-        <div
-          style={{
-            maxHeight: open ? 400 : 0,
-            overflow: "hidden",
-            transition: "max-height .3s ease",
-            background: HC.creamMid,
-            borderTop: open ? `1px solid ${HC.creamDark}` : "none",
-          }}
-        >
-          <div style={{ padding: "12px 24px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => handleNavLink(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 16,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  padding: "12px 0",
-                  textAlign: "left",
-                  borderBottom: `1px solid ${HC.creamDark}`,
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-              <button
-                onClick={() => { onLogin(); setOpen(false); }}
-                style={{
-                  background: "none",
-                  border: `1px solid ${HC.creamDark}`,
-                  borderRadius: 8,
-                  padding: "11px",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => { onRegister(); setOpen(false); }}
-                style={{
-                  background: HC.indigo,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "12px",
-                  color: HC.white,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  fontFamily: "'Lato', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 12px rgba(99,102,241,0.3)",
-                }}
-              >
-                Start Free →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-}
-
-function Hero({ onRegister }) {
-  return (
-    <section
-      style={{
-        background: HC.cream,
-        padding: "72px 24px 96px",
-        position: "relative",
-        overflow: "hidden",
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-      }}
-    >
-      <style>{heroFontStyle}</style>
-
-      {/* Ambient glow, same language as main hero */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse 70% 60% at 15% 30%, rgba(99,102,241,.08) 0%, transparent 60%), radial-gradient(ellipse 60% 70% at 90% 15%, rgba(99,102,241,.06) 0%, transparent 55%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Framed "device" container, matching lp-hero-inner */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          position: "relative",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          gap: 60,
-          flexWrap: "wrap",
-          border: `1px solid rgba(15,23,42,0.08)`,
-          borderRadius: 32,
-          padding: "56px 56px",
-          background: "rgba(255,255,255,0.6)",
-          backdropFilter: "blur(6px)",
-          boxShadow:
-            "0 1px 0 rgba(255,255,255,0.6) inset, 0 24px 60px rgba(15,23,42,0.10), 0 4px 16px rgba(15,23,42,0.06)",
-        }}
-      >
-        {/* Left */}
-        <div style={{ flex: "1 1 420px" }}>
-          {/* Badge: avatars + pill + text, matches main hero badge */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "6px 14px 6px 6px",
-              background: HC.white,
-              border: `1px solid ${HC.creamDark}`,
-              borderRadius: 30,
-              boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
-              marginBottom: 28,
-              fontFamily: "'Lato', sans-serif",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center" }}>
-              {[1, 2, 3].map((n, i) => (
-                <img
-                  key={n}
-                  src={`https://i.pravatar.cc/60?img=${n}`}
-                  alt=""
-                  style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: "50%",
-                    border: "2px solid #fff",
-                    objectFit: "cover",
-                    marginLeft: i === 0 ? 0 : -8,
-                  }}
-                />
-              ))}
-            </div>
-            <span
-              style={{
-                background: HC.navy,
-                color: HC.white,
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.02em",
-                padding: "4px 10px",
-                borderRadius: 20,
-                whiteSpace: "nowrap",
-              }}
-            >
-              10+ firms
-            </span>
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 600,
-                color: HC.textMid,
-              }}
-            >
-              Built for SA accountants
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 700,
-              fontSize: "clamp(2.6rem, 5vw, 4.2rem)",
-              lineHeight: 1.1,
-              color: HC.navy,
-              margin: "0 0 24px",
-            }}
-          >
-            Invoice smarter.
-            <br />
-            Get paid <em style={{ fontStyle: "italic", color: HC.indigo }}>faster.</em>
-            <br />
-            Run your practice.
-          </h1>
-
-          <p
-            style={{
-              color: HC.textMid,
-              fontSize: "clamp(1rem, 2vw, 1.2rem)",
-              lineHeight: 1.7,
-              margin: "0 0 40px",
-              fontFamily: "'Lato', sans-serif",
-              maxWidth: 480,
-            }}
-          >
-            GerboAI is purpose-built for SA accounting practices. Create
-            SARS-compliant invoices, automate payment reminders, and get
-            real-time cash flow insights — in under 60 seconds.
-          </p>
-
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40 }}>
-            <button
-              onClick={onRegister}
-              style={{
-                height: 52,
-                padding: "0 32px",
-                background: HC.indigo,
-                border: "none",
-                borderRadius: 4,
-                color: HC.white,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                transition: "background .15s, transform .15s, box-shadow .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = HC.indigoHover;
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = HC.indigo;
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              Start Free Trial →
-            </button>
-            <button
-              onClick={() => scrollTo("features")}
-              style={{
-                height: 52,
-                padding: "0 28px",
-                background: "transparent",
-                border: `1.5px solid ${HC.creamDark}`,
-                borderRadius: 4,
-                color: HC.navy,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                transition: "border-color .15s, background .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = HC.navy;
-                e.currentTarget.style.background = HC.creamMid;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = HC.creamDark;
-                e.currentTarget.style.background = "transparent";
-              }}
-            >
-              See How It Works
-            </button>
-          </div>
-
-         
-        </div>
-
-        {/* Right: Invoice preview */}
-        <div style={{ flex: "1 1 340px", display: "flex", justifyContent: "center" }}>
-          <div style={{ position: "relative" }}>
-            <div
-              style={{
-                position: "absolute",
-                top: -18,
-                right: -18,
-                zIndex: 2,
-                background: "#16A34A",
-                color: HC.white,
-                borderRadius: 10,
-                padding: "8px 14px",
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                boxShadow: "0 8px 20px rgba(22,163,74,0.35)",
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <span>💰</span> Payment received!
-            </div>
-            <MockInvoice />
-           
-          </div>
-        </div>
-      </div>
-
-      {/* Trusted-by strip below the frame */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "40px auto 0",
-          display: "flex",
-          gap: 40,
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-        }}
-      >
+    <div className="gd-art" aria-hidden="true">
+      {[
+        { l: 6, t: 20, w: 34, h: 70 },
+        { l: 36, t: 6, w: 44, h: 90 },
+        { l: 190, t: 30, w: 26, h: 56 },
+      ].map((e, i) => (
         <span
+          key={i}
           style={{
-            color: HC.textMuted,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            fontFamily: "'Lato', sans-serif",
+            position: "absolute",
+            left: e.l,
+            top: e.t,
+            width: e.w,
+            height: e.h,
+            borderRadius: "50%",
+            background: "linear-gradient(160deg,#a78bfa,#6d3df0)",
+            boxShadow: "0 8px 16px rgba(60,20,160,.35)",
           }}
-        >
-          Trusted By African accounting firms
-        </span>
-        {[
-          "Mokoena & Associates",
-          "Van der Berg Bookkeeping",
-          "Khumalo Tax Solutions",
-          "Cape Ledger Partners",
-        ].map((b) => (
-          <span
-            key={b}
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 600,
-              fontSize: 15,
-              color: HC.textMuted,
-            }}
-          >
-            {b}
-          </span>
-        ))}
-      </div>
-    </section>
+        />
+      ))}
+      <span style={{ position: "absolute", left: 82, top: 18, fontSize: 64 }}>
+        🧑🏾‍💼
+      </span>
+      <span style={{ position: "absolute", left: 128, top: 34, fontSize: 64 }}>
+        👩🏽‍💻
+      </span>
+    </div>
   );
 }
 
-/* ─── How It Works ─────────────────────────────────────────────────────── */
-function HowItWorks() {
-  const steps = [
-    {
-      icon: "📋",
-      title: "Create a Client Invoice",
-      desc: "Log the client, engagement type, and services rendered. Add line items from your service catalogue and set your billable rate.",
-    },
-    {
-      icon: "📩",
-      title: "Send the Invoice",
-      desc: "One tap sends a professional SARS-compliant VAT invoice via email, SMS, or WhatsApp PDF — directly to your client.",
-    },
-    {
-      icon: "💳",
-      title: "Get Paid Instantly",
-      desc: "Clients pay via EFT, card, or instant EFT. Payment reminders go out automatically. You get notified the moment money lands.",
-    },
-  ];
-
+/* Art for the light card: phone with invoice */
+function ArtPhone() {
   return (
-    <section style={{ background: C.white, padding: "80px 24px" }}>
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.green,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            How It Works
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(30px,4vw,48px)",
-              color: C.ink,
-              margin: 0,
-              letterSpacing: -0.5,
-            }}
-          >
-            Invoice in 60 seconds, flat.
-          </h2>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: 24,
-          }}
-        >
-          {steps.map((s, i) => (
-            <div
-              key={i}
-              style={{
-                background: i === 1 ? C.ink : C.surface,
-                borderRadius: 16,
-                padding: "36px 32px",
-                border: `1px solid ${i === 1 ? "transparent" : C.border}`,
-                position: "relative",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: 24,
-                  right: 24,
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 900,
-                  fontSize: 48,
-                  color:
-                    i === 1 ? "rgba(255,255,255,0.05)" : "rgba(8,80,65,0.06)",
-                  lineHeight: 1,
-                }}
-              >
-                0{i + 1}
-              </div>
-              <div style={{ fontSize: 32, marginBottom: 16 }}>{s.icon}</div>
-              <h3
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 800,
-                  fontSize: 22,
-                  color: i === 1 ? C.white : C.ink,
-                  margin: "0 0 10px",
-                }}
-              >
-                {s.title}
-              </h3>
-              <p
-                style={{
-                  color: i === 1 ? "rgba(255,255,255,0.55)" : C.muted,
-                  fontSize: 14,
-                  lineHeight: 1.7,
-                  margin: 0,
-                  fontFamily: "'Barlow', sans-serif",
-                }}
-              >
-                {s.desc}
-              </p>
-              {i === 1 && (
-                <div
-                  style={{
-                    marginTop: 20,
-                    display: "inline-block",
-                    background: C.green,
-                    borderRadius: 6,
-                    padding: "5px 14px",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: C.white,
-                    fontFamily: "'Barlow', sans-serif",
-                  }}
-                >
-                  Most Popular Step
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Features ─────────────────────────────────────────────────────────── */
-function Features() {
-  const features = [
-    {
-      icon: "📄",
-      title: "SARS-Compliant Invoices",
-      desc: "Generate VAT invoices that meet every SARS requirement — VAT registration number, correct tax lines, and audit-ready formatting out of the box.",
-    },
-    {
-      icon: "🔔",
-      title: "Automated Payment Reminders",
-      desc: "Schedule polite reminders via SMS and email. Reduce overdue accounts and eliminate awkward follow-up calls entirely.",
-    },
-    {
-      icon: "📊",
-      title: "Cash Flow Dashboard",
-      desc: "Live view of outstanding invoices, paid amounts, and projected cash flow across all your clients — at a glance.",
-    },
-    {
-      icon: "🏦",
-      title: "EFT & Card Payments",
-      desc: "Accept EFT with your banking details embedded, or enable card payments through PayFast and Peach Payments. Reconcile automatically.",
-    },
-    {
-      icon: "👥",
-      title: "Multi-Client Management",
-      desc: "Manage invoices across dozens of clients from a single dashboard, with per-client billing history, notes, and reports.",
-    },
-    {
-      icon: "🔗",
-      title: "Xero & Sage Integration",
-      desc: "Sync invoices and payment status directly with Xero, Sage One, or QuickBooks — no double-capturing, no CSV exports.",
-    },
-    {
-      icon: "🔒",
-      title: "POPIA-Compliant & Secure",
-      desc: "All data hosted in South Africa with bank-grade encryption. POPIA compliant. Regular independent security audits.",
-    },
-    {
-      icon: "📁",
-      title: "Client Portal",
-      desc: "Give each client their own branded portal to view and download invoices, check payment history, and track outstanding balances.",
-    },
-    {
-      icon: "📈",
-      title: "VAT & Tax Reports",
-      desc: "Run VAT output reports ready for your accountant or for SARS e-filing. Monthly, quarterly, or custom date ranges.",
-    },
-  ];
-
-  return (
-    <section
-      id="features"
-      style={{ background: C.surface, padding: "80px 24px" }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.green,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Features
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: C.ink,
-              margin: "0 0 12px",
-              letterSpacing: -0.5,
-            }}
-          >
-            Everything an accounting practice needs
-          </h2>
-          <p
-            style={{
-              color: C.muted,
-              fontSize: 15,
-              maxWidth: 520,
-              margin: "0 auto",
-              fontFamily: "'Barlow', sans-serif",
-            }}
-          >
-            No bloat. No unnecessary extras. Just the tools your practice
-            actually uses every day.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: 18,
-          }}
-        >
-          {features.map((f, i) => (
-            <div
-              key={i}
-              style={{
-                background: C.white,
-                borderRadius: 14,
-                padding: "24px 22px",
-                border: `1px solid ${C.border}`,
-                transition: "box-shadow .2s, transform .2s",
-                cursor: "default",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow =
-                  "0 8px 32px rgba(8,80,65,0.1)";
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = "none";
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: C.greenL,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 22,
-                  marginBottom: 14,
-                }}
-              >
-                {f.icon}
-              </div>
-              <h3
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 800,
-                  fontSize: 18,
-                  color: C.ink,
-                  margin: "0 0 6px",
-                }}
-              >
-                {f.title}
-              </h3>
-              <p
-                style={{
-                  color: C.muted,
-                  fontSize: 13,
-                  lineHeight: 1.65,
-                  margin: 0,
-                  fontFamily: "'Barlow', sans-serif",
-                }}
-              >
-                {f.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Pricing ───────────────────────────────────────────────────────────── */
-function Pricing({ onRegister }) {
-  const plans = [
-    {
-      name: "Starter",
-      price: "Free",
-      period: "forever",
-      desc: "For sole practitioners just getting started",
-      features: [
-        "5 invoices / month",
-        "Up to 3 active clients",
-        "SARS-compliant templates",
-        "Client portal",
-        "Email support",
-      ],
-      cta: "Get Started Free",
-    },
-    {
-      name: "Professional",
-      price: "R115",
-      period: "/month",
-      desc: "The sweet spot for growing practices",
-      highlight: true,
-      features: [
-        "Unlimited invoices",
-        "Up to 50 clients",
-        "Automated payment reminders",
-        "Cash flow dashboard",
-        "VAT reports",
-        "Priority support",
-      ],
-      cta: "Start 14-Day Free Trial",
-    },
-    {
-      name: "Firm",
-      price: "R200",
-      period: "/month",
-      desc: "Multi-partner firms & large teams",
-      features: [
-        "Everything in Professional",
-        "Unlimited clients",
-        "5 user seats included",
-        "White-label invoices",
-        "API access",
-        "Dedicated account manager",
-      ],
-      cta: "Contact Sales",
-    },
-  ];
-
-  return (
-    <section id="pricing" style={{ background: C.white, padding: "80px 24px" }}>
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.green,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Pricing
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: C.ink,
-              margin: "0 0 12px",
-              letterSpacing: -0.5,
-            }}
-          >
-            Honest pricing. No surprises.
-          </h2>
-          <p
-            style={{
-              color: C.muted,
-              fontSize: 15,
-              fontFamily: "'Barlow', sans-serif",
-            }}
-          >
-            Start free. Upgrade when your practice is ready to scale.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {plans.map((p, i) => (
-            <div
-              key={i}
-              style={{
-                borderRadius: 16,
-                padding: "32px 28px",
-                background: p.highlight ? C.ink : C.surface,
-                border: p.highlight
-                  ? `2px solid ${C.green}`
-                  : `1px solid ${C.border}`,
-                display: "flex",
-                flexDirection: "column",
-                position: "relative",
-              }}
-            >
-              {p.highlight && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -14,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    background: C.green,
-                    color: C.white,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    padding: "5px 16px",
-                    borderRadius: 99,
-                    fontFamily: "'Barlow', sans-serif",
-                    letterSpacing: 0.5,
-                    boxShadow: "0 4px 12px rgba(29,158,117,0.4)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  MOST POPULAR
-                </div>
-              )}
-
-              <div style={{ marginBottom: 20 }}>
-                <p
-                  style={{
-                    color: p.highlight ? "rgba(255,255,255,0.5)" : C.muted,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: 1,
-                    margin: "0 0 6px",
-                    fontFamily: "'Barlow', sans-serif",
-                  }}
-                >
-                  {p.name}
-                </p>
-                <div
-                  style={{ display: "flex", alignItems: "baseline", gap: 4 }}
-                >
-                  <span
-                    style={{
-                      fontFamily: "'Barlow Condensed', sans-serif",
-                      fontWeight: 900,
-                      fontSize: 40,
-                      color: p.highlight ? C.white : C.ink,
-                    }}
-                  >
-                    {p.price}
-                  </span>
-                  <span
-                    style={{
-                      color: p.highlight ? "rgba(255,255,255,0.4)" : C.muted,
-                      fontSize: 14,
-                      fontFamily: "'Barlow', sans-serif",
-                    }}
-                  >
-                    {p.period}
-                  </span>
-                </div>
-                <p
-                  style={{
-                    color: p.highlight ? "rgba(255,255,255,0.4)" : C.muted,
-                    fontSize: 12,
-                    margin: "4px 0 0",
-                    fontFamily: "'Barlow', sans-serif",
-                  }}
-                >
-                  {p.desc}
-                </p>
-              </div>
-
-              <ul
-                style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: "0 0 28px",
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                }}
-              >
-                {p.features.map((f, j) => (
-                  <li
-                    key={j}
-                    style={{
-                      display: "flex",
-                      gap: 10,
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 20 20"
-                      fill={C.green}
-                      style={{ flexShrink: 0, marginTop: 2 }}
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span
-                      style={{
-                        color: p.highlight ? "rgba(255,255,255,0.75)" : C.text,
-                        fontSize: 13,
-                        fontFamily: "'Barlow', sans-serif",
-                      }}
-                    >
-                      {f}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                onClick={onRegister}
-                style={{
-                  background: p.highlight ? C.green : C.ink,
-                  border: "none",
-                  borderRadius: 10,
-                  padding: "12px",
-                  color: C.white,
-                  fontWeight: 700,
-                  fontSize: 14,
-                  fontFamily: "'Barlow', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: p.highlight
-                    ? "0 6px 20px rgba(29,158,117,0.35)"
-                    : "none",
-                }}
-              >
-                {p.cta}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Testimonials ──────────────────────────────────────────────────────── */
-function Testimonials() {
-  const testimonials = [
-    {
-      quote:
-        "GerboAI cut our debtor days from 45 to 18. The automated reminders do the chasing for us — our clients pay on time now.",
-      name: "Thabo Mokoena",
-      role: "CA(SA), Mokoena & Associates, Johannesburg",
-      avatar: "TM",
-    },
-    {
-      quote:
-        "The Xero integration is seamless. I create an invoice in GerboAI and it's in our books instantly. Saves us hours every month.",
-      name: "Suzanne van der Berg",
-      role: "Bookkeeper, Van der Berg Accounting, Cape Town",
-      avatar: "SV",
-    },
-    {
-      quote:
-        "SARS-compliant VAT invoices out of the box. Our external auditors have zero complaints — that alone is worth the subscription.",
-      name: "Nomsa Khumalo",
-      role: "Director, Khumalo Tax Solutions, Pretoria",
-      avatar: "NK",
-    },
-  ];
-
-  return (
-    <section
-      id="testimonials"
-      style={{ background: C.surface, padding: "80px 24px" }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.green,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Testimonials
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: C.ink,
-              margin: 0,
-              letterSpacing: -0.5,
-            }}
-          >
-            Loved by SA accounting professionals
-          </h2>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {testimonials.map((t, i) => (
-            <div
-              key={i}
-              style={{
-                background: C.white,
-                borderRadius: 16,
-                padding: "28px 24px",
-                border: `1px solid ${C.border}`,
-                display: "flex",
-                flexDirection: "column",
-                gap: 16,
-              }}
-            >
-              <div style={{ display: "flex", gap: 2 }}>
-                {[...Array(5)].map((_, j) => (
-                  <span key={j} style={{ color: C.green, fontSize: 16 }}>
-                    ★
-                  </span>
-                ))}
-              </div>
-              <p
-                style={{
-                  color: C.text,
-                  fontSize: 14,
-                  lineHeight: 1.75,
-                  fontFamily: "'Barlow', sans-serif",
-                  margin: 0,
-                  flex: 1,
-                }}
-              >
-                "{t.quote}"
-              </p>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  paddingTop: 12,
-                  borderTop: `1px solid ${C.border}`,
-                }}
-              >
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    background: C.ink,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 800,
-                    fontSize: 14,
-                    color: C.white,
-                    flexShrink: 0,
-                  }}
-                >
-                  {t.avatar}
-                </div>
-                <div>
-                  <p
-                    style={{
-                      fontFamily: "'Barlow Condensed', sans-serif",
-                      fontWeight: 700,
-                      fontSize: 15,
-                      color: C.ink,
-                      margin: 0,
-                    }}
-                  >
-                    {t.name}
-                  </p>
-                  <p
-                    style={{
-                      fontFamily: "'Barlow', sans-serif",
-                      fontSize: 12,
-                      color: C.muted,
-                      margin: 0,
-                    }}
-                  >
-                    {t.role}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Stats strip */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            background: C.ink,
-            borderRadius: 16,
-            marginTop: 48,
-            overflow: "hidden",
-          }}
-        >
-          {[
-            ["800+", "Active practices"],
-            ["200+", "Invoices monthly"],
-            ["4.9/5", "App store rating"],
-            ["18 days", "Avg debtor days"],
-          ].map(([v, l], i) => (
-            <div
-              key={i}
-              style={{
-                padding: "28px 24px",
-                textAlign: "center",
-                borderRight:
-                  i < 3 ? "1px solid rgba(255,255,255,0.07)" : "none",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 900,
-                  fontSize: 36,
-                  color: C.green,
-                }}
-              >
-                {v}
-              </div>
-              <div
-                style={{
-                  fontFamily: "'Barlow', sans-serif",
-                  fontSize: 13,
-                  color: "rgba(255,255,255,0.45)",
-                  marginTop: 4,
-                }}
-              >
-                {l}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── FAQ ───────────────────────────────────────────────────────────────── */
-function FAQ() {
-  const [open, setOpen] = useState(null);
-  const faqs = [
-    {
-      q: "Are invoices VAT-compliant for SARS?",
-      a: "Absolutely. Every invoice includes your VAT registration number, correct VAT line items, the required SARS fields, and compliant date formatting. We stay updated with SARS guidelines automatically. You can also run a VAT Output report for your accountant or for e-filing.",
-    },
-    {
-      q: "Which accounting software does GerboAI integrate with?",
-      a: "We integrate natively with Xero, Sage One (Accounting), and QuickBooks Online. Invoices and payment status sync automatically — no CSV exports or manual capturing needed.",
-    },
-    {
-      q: "Can my clients pay via EFT?",
-      a: "Yes. Your banking details are embedded on every invoice with a unique payment reference for easy reconciliation. We also support instant EFT via PayFast, and card payments through Peach Payments — all tracked and reconciled automatically.",
-    },
-    {
-      q: "Is GerboAI really free?",
-      a: "Yes — our Starter plan is free forever. You get 5 invoices per month across up to 3 clients with no credit card required. When you're ready to grow, upgrade to Professional or Firm for unlimited invoicing.",
-    },
-    {
-      q: "Is my client data stored securely in South Africa?",
-      a: "Yes. All data is hosted within South Africa and is fully POPIA compliant. We use bank-grade encryption for data in transit and at rest, and perform regular independent security audits.",
-    },
-    {
-      q: "Can multiple team members use the same account?",
-      a: "The Firm plan includes 5 user seats. Each team member gets their own login with role-based permissions. Additional seats can be added on request. The Professional plan is single-user but can be upgraded at any time.",
-    },
-  ];
-
-  return (
-    <section id="faq" style={{ background: C.white, padding: "80px 24px" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 48 }}>
-          <p
-            style={{
-              color: C.green,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            FAQ
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: C.ink,
-              margin: 0,
-              letterSpacing: -0.5,
-            }}
-          >
-            Questions accountants ask
-          </h2>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {faqs.map((faq, i) => (
-            <div
-              key={i}
-              style={{
-                background: C.surface,
-                borderRadius: 12,
-                border: `1px solid ${open === i ? C.green : C.border}`,
-                overflow: "hidden",
-                transition: "border-color .2s",
-              }}
-            >
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "18px 22px",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  gap: 16,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 700,
-                    fontSize: 17,
-                    color: C.ink,
-                  }}
-                >
-                  {faq.q}
-                </span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke={C.green}
-                  strokeWidth="2.5"
-                  style={{
-                    flexShrink: 0,
-                    transform: open === i ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform .2s",
-                  }}
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {open === i && (
-                <div
-                  style={{
-                    padding: "14px 22px 18px",
-                    borderTop: `1px solid ${C.border}`,
-                  }}
-                >
-                  <p
-                    style={{
-                      color: C.muted,
-                      fontSize: 14,
-                      lineHeight: 1.7,
-                      margin: 0,
-                      fontFamily: "'Barlow', sans-serif",
-                    }}
-                  >
-                    {faq.a}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── CTA Banner ────────────────────────────────────────────────────────── */
-function CTABanner({ onRegister }) {
-  return (
-    <section
-      style={{
-        background: C.ink,
-        padding: "80px 24px",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
+    <div className="gd-art" aria-hidden="true" style={{ width: 200 }}>
       <div
         style={{
           position: "absolute",
-          bottom: -60,
-          left: -60,
-          width: 400,
-          height: 400,
-          borderRadius: "50%",
-          background: C.green,
-          opacity: 0.08,
-          filter: "blur(80px)",
-        }}
-      />
-      <div
-        style={{
-          maxWidth: 680,
-          margin: "0 auto",
-          textAlign: "center",
-          position: "relative",
+          left: 40,
+          top: -6,
+          width: 92,
+          height: 150,
+          borderRadius: 14,
+          background: P.purple,
+          padding: "12px 10px",
+          color: "#fff",
+          boxShadow: "0 12px 24px rgba(100,60,230,.35)",
+          boxSizing: "border-box",
         }}
       >
-        <img src={google} alt="" />
-        <h2
-          style={{
-            fontFamily: "'Barlow Condensed', sans-serif",
-            fontWeight: 900,
-            fontSize: "clamp(28px,4vw,52px)",
-            color: C.white,
-            margin: "0 0 16px",
-            letterSpacing: -0.5,
-          }}
-        >
-          Your practice, running smarter.
-        </h2>
-        <p
-          style={{
-            color: "rgba(255,255,255,0.45)",
-            fontSize: 16,
-            margin: "0 0 36px",
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          Join 800+ African accounting practices that bill professionally
-          and get paid faster with GerboAI.
-        </p>
+        <div style={{ fontSize: 8, opacity: 0.8 }}>INV-0087</div>
+        <div style={{ fontSize: 17, fontWeight: 600, margin: "6px 0 4px" }}>
+          R11 212
+        </div>
         <div
           style={{
-            display: "flex",
-            gap: 14,
-            justifyContent: "center",
-            flexWrap: "wrap",
+            display: "inline-block",
+            fontSize: 8,
+            fontWeight: 700,
+            background: "#dcfce7",
+            color: "#16a34a",
+            padding: "2px 7px",
+            borderRadius: 99,
           }}
         >
-          <button
-            onClick={onRegister}
-            style={{
-              background: C.green,
-              border: "none",
-              borderRadius: 12,
-              padding: "16px 36px",
-              color: C.white,
-              fontSize: 16,
-              fontWeight: 800,
-              fontFamily: "'Barlow Condensed', sans-serif",
-              cursor: "pointer",
-              letterSpacing: 0.5,
-              boxShadow: "0 8px 28px rgba(29,158,117,0.45)",
-            }}
-          >
-            START FOR FREE
-          </button>
-          <button
-            onClick={() => scrollTo("pricing")}
-            style={{
-              background: "rgba(255,255,255,0.07)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              borderRadius: 12,
-              padding: "16px 28px",
-              color: "rgba(255,255,255,0.7)",
-              fontSize: 15,
-              fontWeight: 600,
-              fontFamily: "'Barlow', sans-serif",
-              cursor: "pointer",
-            }}
-          >
-            See all plans →
-          </button>
+          PAID
         </div>
-        <p
-          style={{
-            color: "rgba(255,255,255,0.2)",
-            fontSize: 12,
-            marginTop: 20,
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          No credit card required · Free plan available forever · Cancel anytime
-        </p>
+        <div style={{ marginTop: 14, display: "grid", gap: 5 }}>
+          {[80, 64, 72].map((w, i) => (
+            <span
+              key={i}
+              style={{
+                height: 5,
+                width: `${w}%`,
+                background: "rgba(255,255,255,.35)",
+                borderRadius: 3,
+              }}
+            />
+          ))}
+        </div>
       </div>
-    </section>
+      <span style={{ position: "absolute", left: 120, top: 40, fontSize: 64 }}>
+        🙋🏾‍♀️
+      </span>
+    </div>
   );
 }
 
-/* ─── Footer ────────────────────────────────────────────────────────────── */
-function Footer({ onLogin, onRegister }) {
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const cols = [
-    {
-      title: "Product",
-      links: [
-        "Features",
-        "Pricing",
-        "Cash Flow Dashboard",
-        "Client Portal",
-        "Reports",
-      ],
-    },
-    {
-      title: "Resources",
-      links: ["Help Centre", "Video Guides", "Blog", "API Docs", "Community"],
-    },
-    {
-      title: "Company",
-      links: [
-        "About GerboAI",
-        "Contact Us",
-        "Privacy Policy",
-        "Terms of Service",
-        "Made in Africa",
-      ],
-    },
-  ];
-
-  return (
-    <footer
-      style={{
-        background: "#040e0b",
-        borderTop: "1px solid rgba(255,255,255,0.05)",
-        padding: isMobile ? "48px 20px 28px" : "56px 24px 32px",
-      }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: isMobile
-              ? "1fr"
-              : "2fr repeat(3, 1fr)",
-            gap: isMobile ? 36 : 40,
-            marginBottom: isMobile ? 36 : 48,
-          }}
-        >
-          {/* Brand */}
-          <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                marginBottom: 16,
-              }}
-            >
-              <div
-                style={{
-                  background: "transparent",
-                  width: 160,
-                  borderRadius: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 16,
-                }}
-              >
-                <img src={logo} alt="" />
-              </div>
-            </div>
-            <p
-              style={{
-                color: "rgba(255,255,255,0.3)",
-                fontSize: 13,
-                lineHeight: 1.7,
-                fontFamily: "'Barlow', sans-serif",
-                marginBottom: 20,
-                maxWidth: isMobile ? "100%" : 220,
-              }}
-            >
-              Professional invoicing software built specifically for South
-              African accounting firms and practitioners.
-            </p>
-            <button
-              onClick={onRegister}
-              style={{
-                background: C.green,
-                border: "none",
-                borderRadius: 8,
-                padding: "10px 20px",
-                color: C.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Barlow', sans-serif",
-                cursor: "pointer",
-              }}
-            >
-              Get started free
-            </button>
-          </div>
-
-          {/* Link columns — 2-up on mobile so they don't all stack to one long column */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isMobile
-                ? "repeat(2, 1fr)"
-                : "repeat(3, 1fr)",
-              gap: isMobile ? "28px 16px" : 40,
-              gridColumn: isMobile ? "auto" : "span 3",
-            }}
-          >
-            {cols.map((col, i) => (
-              <div key={i}>
-                <p
-                  style={{
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 800,
-                    fontSize: 14,
-                    color: "rgba(255,255,255,0.5)",
-                    textTransform: "uppercase",
-                    letterSpacing: 1,
-                    margin: "0 0 16px",
-                  }}
-                >
-                  {col.title}
-                </p>
-                <div
-                  style={{ display: "flex", flexDirection: "column", gap: 10 }}
-                >
-                  {col.links.map((l) => (
-                    <a
-                      key={l}
-                      href="#"
-                      style={{
-                        color: "rgba(255,255,255,0.35)",
-                        fontSize: 13,
-                        fontFamily: "'Barlow', sans-serif",
-                        textDecoration: "none",
-                        transition: "color .15s",
-                      }}
-                      onMouseEnter={(e) => (e.target.style.color = C.white)}
-                      onMouseLeave={(e) =>
-                        (e.target.style.color = "rgba(255,255,255,0.35)")
-                      }
-                    >
-                      {l}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
-          style={{
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-            paddingTop: 24,
-            display: "flex",
-            flexDirection: isMobile ? "column" : "row",
-            justifyContent: "space-between",
-            alignItems: isMobile ? "flex-start" : "center",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            © {new Date().getFullYear()} GerboAI. All rights reserved.
-          </p>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            Proudly  African ·
-          </p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/* ─── App ───────────────────────────────────────────────────────────────── */
+/* ─── Page ───────────────────────────────────────────────────────────────── */
 export default function SubdomainLandingPage() {
   const navigate = useNavigate();
 
   const goLogin = () => navigate("/login");
   const goRegister = () => {
-  localStorage.setItem("pendingDashboardId", "accounting"); // use the real id
-  navigate("/register?industry=accounting");
-};
+    localStorage.setItem("pendingDashboardId", "accounting");
+    navigate("/register?industry=accounting");
+  };
+
+  const nav = [
+    {
+      title: "General",
+      items: [
+        { icon: "▦", label: "Dashboard", active: true, onClick: goRegister },
+        { icon: "🧾", label: "Invoices", onClick: goRegister },
+      ],
+    },
+    {
+      title: "Billing",
+      items: [
+        { icon: "💳", label: "Payments", onClick: goRegister },
+        { icon: "🔔", label: "Reminders", onClick: goRegister },
+      ],
+    },
+    {
+      title: "Professional",
+      items: [
+        { icon: "👤", label: "Sign in", onClick: goLogin },
+        { icon: "👥", label: "Clients", onClick: goRegister },
+        { icon: "📈", label: "VAT reports", onClick: goRegister },
+        { icon: "🔒", label: "POPIA & security", onClick: goRegister },
+      ],
+    },
+  ];
+
+  const recent = [
+    { name: "Mokoena & Associates", meta: "INV-0087 · R11 212.50" },
+    { name: "Khumalo Tax Solutions", meta: "INV-0086 · R4 830.00" },
+  ];
 
   return (
     <>
@@ -2110,44 +232,343 @@ export default function SubdomainLandingPage() {
           content="SARS-compliant invoicing, automated payment reminders, and cash flow dashboards built for African accounting firms. Free plan available — start in 60 seconds."
         />
         <link rel="canonical" href="https://accounting.gerboai.com/" />
-
-        <meta property="og:title" content="Accounting Software for SA Practices | GerboAI" />
-        <meta property="og:description" content="SARS-compliant invoicing and payment automation built for African accounting firms." />
+        <meta
+          property="og:title"
+          content="Accounting Software for SA Practices | GerboAI"
+        />
+        <meta
+          property="og:description"
+          content="SARS-compliant invoicing and payment automation built for African accounting firms."
+        />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://accounting.gerboai.com/" />
-
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Accounting Software for SA Practices | GerboAI" />
-        <meta name="twitter:description" content="SARS-compliant invoicing and payment automation built for African accounting firms." />
-
+        <meta
+          name="twitter:title"
+          content="Accounting Software for SA Practices | GerboAI"
+        />
+        <meta
+          name="twitter:description"
+          content="SARS-compliant invoicing and payment automation built for African accounting firms."
+        />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": "GerboAI for Accounting Practices",
-            "applicationCategory": "BusinessApplication",
-            "operatingSystem": "Web",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.9",
-              "ratingCount": "800",
-            },
+            name: "GerboAI for Accounting Practices",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           })}
         </script>
       </Helmet>
-      <style>{fontStyle}</style>
-      <div style={{ minHeight: "100vh", fontFamily: "'Barlow', sans-serif" }}>
-        <Navbar onLogin={goLogin} onRegister={goRegister} />
-        <Hero onRegister={goRegister} />
-        <HowItWorks />
-        <Features />
-        <Pricing onRegister={goRegister} />
-        <Testimonials />
-        <FAQ />
-        <CTABanner onRegister={goRegister} />
-        <Footer onLogin={goLogin} onRegister={goRegister} />
-      </div>
+
+      <style>{css}</style>
+
+      <main className="gd-page">
+        <div className="gd-frame">
+          {/* ── Sidebar ── */}
+          <aside className="gd-side">
+            <img
+              src={logotop}
+              alt="GerboAI"
+              style={{ width: 130, maxWidth: "100%" }}
+            />
+
+            {nav.map((g) => (
+              <div key={g.title}>
+                <p className="gd-group">{g.title}</p>
+                {g.items.map((it) => (
+                  <button
+                    key={it.label}
+                    className={`gd-nav${it.active ? " active" : ""}`}
+                    onClick={it.onClick}
+                  >
+                    <span className="ico">{it.icon}</span>
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+            ))}
+
+            <div className="gd-contact">
+              <div style={{ fontSize: 34, lineHeight: 1 }}>🧑🏽‍💼</div>
+              <button
+                onClick={goRegister}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: P.purple,
+                  font: "600 10px 'Poppins',sans-serif",
+                  cursor: "pointer",
+                  marginTop: 8,
+                }}
+              >
+                Talk to sales ›
+              </button>
+            </div>
+          </aside>
+
+          {/* ── Main ── */}
+          <section className="gd-main" aria-label="Welcome to GerboAI">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                marginBottom: 14,
+              }}
+            >
+              <div>
+                <p style={{ fontSize: 8, color: P.muted, margin: "0 0 2px" }}>
+                  PRACTICE DASHBOARD
+                </p>
+                <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>
+                  Dashboard
+                </h1>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: 8, color: P.muted, margin: "0 0 4px" }}>
+                  QUICK ACTIONS
+                </p>
+                <div style={{ display: "flex", gap: 10, fontSize: 13 }}>
+                  <span>＋</span>
+                  <span>🧾</span>
+                  <span>💳</span>
+                  <span>⏰</span>
+                  <span>📊</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 1: purple */}
+            <div
+              className="gd-card"
+              style={{ background: P.purple, color: P.white }}
+            >
+              <div>
+                <h2>
+                  Welcome to
+                  <br />
+                  GerboAI accounting
+                </h2>
+                <p>
+                  Create SARS-compliant invoices, send payment reminders and see
+                  your cash flow in one place, built for South African
+                  practices.
+                </p>
+                <button className="gd-btn white" onClick={goRegister}>
+                  Start free trial
+                </button>
+              </div>
+              <ArtPurple />
+            </div>
+
+            {/* Card 2: light */}
+            <div className="gd-card" style={{ background: P.purpleLight }}>
+              <div>
+                <h2>
+                  Invoice in
+                  <br />
+                  60 seconds
+                </h2>
+                <p style={{ color: P.text }}>
+                  Add the client, pick your services, and send the VAT invoice
+                  by email, SMS or WhatsApp. Clients pay by EFT or card.
+                </p>
+                <button className="gd-btn purple" onClick={goRegister}>
+                  Create an invoice
+                </button>
+              </div>
+              <ArtPhone />
+            </div>
+
+            {/* Card 3: pricing, peeking like the reference */}
+            <div
+              className="gd-card"
+              style={{
+                background: P.white,
+                marginBottom: 0,
+                borderRadius: "12px 12px 0 0",
+                alignItems: "flex-start",
+              }}
+            >
+              <div>
+                <h2 style={{ marginBottom: 8 }}>
+                  Free to start. R115/month when you grow.
+                </h2>
+                <p style={{ color: P.text, marginBottom: 14 }}>
+                  Starter is free forever. Professional adds unlimited invoices
+                  and automatic reminders.
+                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 10,
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button className="gd-btn purple" onClick={goRegister}>
+                    Start for free
+                  </button>
+                  <img
+                    src={google}
+                    alt="Get it on Google Play"
+                    style={{ height: 34 }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ── Right panel ── */}
+          <aside className="gd-right">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                alignItems: "center",
+                gap: 12,
+                fontSize: 13,
+                gridColumn: "1 / -1",
+              }}
+            >
+              <button
+                onClick={goLogin}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  font: "500 11px 'Poppins',sans-serif",
+                  color: P.text,
+                }}
+              >
+                Sign in
+              </button>
+              <img
+                src={avatar(11)}
+                alt=""
+                style={{ width: 24, height: 24, borderRadius: "50%" }}
+              />
+            </div>
+
+            <div>
+              <p className="gd-label">OUR CLIENTS</p>
+              <Avatars ids={[1, 2, 3, 4, 5, 6, 7]} />
+
+              <p className="gd-label">ADD QUICK INVOICE</p>
+              <div className="gd-input">
+                <input placeholder="Client name" aria-label="Client name" />
+                <button
+                  onClick={goRegister}
+                  aria-label="Create invoice"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: P.purple,
+                    cursor: "pointer",
+                    fontSize: 14,
+                  }}
+                >
+                  ➤
+                </button>
+              </div>
+
+              <p className="gd-label">CLIENT FEEDBACK</p>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <span style={{ fontSize: 44 }}>🧑🏾‍💼</span>
+                <p
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    lineHeight: 1.35,
+                    margin: 0,
+                  }}
+                >
+                  "Debtor days went from 45 to 18."
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: 9,
+                      fontWeight: 400,
+                      color: P.muted,
+                      marginTop: 4,
+                    }}
+                  >
+                    Thabo Mokoena, CA(SA)
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <p className="gd-label">TEAM MEMBERS</p>
+              <Avatars ids={[12, 13, 14, 15, 16, 17]} onAdd={goRegister} />
+
+              <button
+                className="gd-btn soft"
+                style={{ marginTop: 16 }}
+                onClick={goRegister}
+              >
+                + Add new invoice
+              </button>
+
+              <p className="gd-label">MY FRIENDS</p>
+              <Avatars ids={[20, 21, 22]} onAdd={goRegister} />
+
+              <p
+                style={{ fontSize: 13, fontWeight: 600, margin: "22px 0 10px" }}
+              >
+                Recent invoices
+              </p>
+              <div style={{ display: "grid", gap: 10 }}>
+                {recent.map((r) => (
+                  <div className="gd-store" key={r.name}>
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: P.purple,
+                        color: "#fff",
+                        display: "grid",
+                        placeItems: "center",
+                        fontSize: 12,
+                      }}
+                    >
+                      🧾
+                    </span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 600,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {r.name}
+                      </div>
+                      <div style={{ fontSize: 8.5, color: P.muted }}>
+                        {r.meta}
+                      </div>
+                    </div>
+                    <button
+                      className="gd-btn purple"
+                      style={{ padding: "6px 10px", fontSize: 9 }}
+                      onClick={goRegister}
+                    >
+                      View
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
     </>
   );
 }
