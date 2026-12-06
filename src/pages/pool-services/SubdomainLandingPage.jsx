@@ -1,1502 +1,690 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Helmet from "react-helmet";
 import { useSubdomain } from "../../hooks/useSubdomain";
 import { getIndustryConfig } from "../../config/industryConfig";
-import heroVideo from "../../assets/videos/education.mp4";
-import logo from "../../assets/img/poolservice-logo.png";
-import logotop from "../../assets/img/poolservice-logo-top.png";  
-import { HC, heroFontStyle } from "../../styles/landingTokens";
-import google from "../../assets/google-play.png";
-import Helmet from "react-helmet";
-const fontStyle = `
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap');
+import logotop from "../../assets/img/poolservice-logo-top.png";
+
+/* ─── Tokens (taken from the reference dashboard) ───────────────────────── */
+const P = {
+  purple: "#7B52F0",
+  purpleDark: "#5B34D6",
+  lilac: "#EEE7FF",
+  lilacSoft: "#F6F2FF",
+  page: "#D9DEE8",
+  line: "#EDEAF3",
+  text: "#14111F",
+  muted: "#7A7690",
+  white: "#FFFFFF",
+};
+
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+  .gl * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  .gl button { font-family: 'Poppins', sans-serif; }
+  .gl button:focus-visible, .gl input:focus-visible {
+    outline: 2px solid ${P.purple}; outline-offset: 2px;
+  }
+
+  .gl-page { min-height: 100vh; background: ${P.page}; padding: 40px 24px; }
+  .gl-window {
+    max-width: 1180px; margin: 0 auto; background: ${P.white};
+    border-radius: 28px; overflow: hidden;
+    display: grid; grid-template-columns: 220px minmax(0, 1fr) 290px;
+    box-shadow: 0 24px 60px rgba(30, 27, 60, .12);
+  }
+
+  /* sidebar */
+  .gl-side { padding: 28px 20px; border-right: 1px solid ${P.line}; display: flex; flex-direction: column; }
+  .gl-group { margin: 22px 0 0; padding: 0 0 14px; border-bottom: 1px solid ${P.line}; }
+  .gl-group:last-of-type { border-bottom: none; }
+  .gl-group h4 { margin: 0 0 8px 8px; font-size: 11px; font-weight: 500; color: ${P.muted}; }
+  .gl-nav {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    background: none; border: none; border-radius: 10px; cursor: pointer;
+    padding: 9px 8px; font-size: 12.5px; font-weight: 500; color: ${P.text}; text-align: left;
+    transition: background .15s;
+  }
+  .gl-nav:hover { background: ${P.lilacSoft}; }
+  .gl-nav.on { background: ${P.lilac}; color: ${P.purpleDark}; }
+  .gl-ico {
+    width: 26px; height: 26px; border-radius: 8px; background: ${P.lilacSoft};
+    display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
+  }
+  .gl-promo {
+    margin-top: auto; border-radius: 16px; background: ${P.white};
+    box-shadow: 0 8px 24px rgba(30, 27, 60, .12); padding: 16px 14px; text-align: center;
+  }
+  .gl-promo p { margin: 8px 0 10px; font-size: 11.5px; line-height: 1.5; color: ${P.muted}; }
+  .gl-promo button {
+    background: none; border: none; color: ${P.purple}; font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+
+  /* main */
+  .gl-main { padding: 22px 28px 28px; background: #FBFAFE; min-width: 0; }
+  .gl-search {
+    display: flex; align-items: center; gap: 10px; color: ${P.muted}; font-size: 12px;
+    padding-bottom: 16px; margin-bottom: 14px;
+  }
+  .gl-search input {
+    border: none; background: none; font-size: 12px; color: ${P.text}; width: 100%; outline-offset: 4px;
+  }
+  .gl-crumb { font-size: 10px; font-weight: 600; color: ${P.text}; margin: 0; }
+  .gl-title { font-size: 26px; font-weight: 600; margin: 2px 0 18px; color: ${P.text}; }
+
+  .gl-card { border-radius: 14px; padding: 30px 32px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(30, 27, 60, .10); position: relative; overflow: hidden; }
+  .gl-hero { background: ${P.purple}; color: #fff; display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; min-height: 250px; }
+  .gl-hero h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.25; margin: 0 0 14px; }
+  .gl-hero p { font-size: 12.5px; line-height: 1.65; margin: 0 0 22px; color: rgba(255,255,255,.88); max-width: 360px; }
+  .gl-btn-white {
+    background: #fff; color: ${P.text}; border: none; border-radius: 8px; padding: 11px 22px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    transition: transform .15s;
+  }
+  .gl-btn-white:hover { transform: translateY(-1px); }
+  .gl-btn-purple {
+    background: ${P.purple}; color: #fff; border: none; border-radius: 8px; padding: 11px 22px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s;
+  }
+  .gl-btn-purple:hover { background: ${P.purpleDark}; }
+
+  /* hero art */
+  .gl-art { position: relative; height: 210px; }
+  .gl-tree { position: absolute; border-radius: 50%; background: linear-gradient(160deg, #A98BFF, #7A52EA); }
+  .gl-float {
+    position: absolute; background: #fff; color: ${P.text}; border-radius: 14px; padding: 12px 14px;
+    box-shadow: 0 14px 30px rgba(20, 10, 60, .28); font-size: 11px; line-height: 1.5;
+  }
+  .gl-float b { display: block; font-size: 13px; font-weight: 600; }
+  .gl-pill { display: inline-block; background: #E4F7EC; color: #1E8F55; border-radius: 99px; padding: 2px 9px; font-size: 10px; font-weight: 600; margin-top: 4px; }
+
+  /* steps */
+  .gl-steps { background: ${P.lilac}; display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; }
+  .gl-steps h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; line-height: 1.25; margin: 0 0 16px; }
+  .gl-step { display: flex; gap: 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.55; color: #3F3A57; }
+  .gl-step span.n {
+    width: 24px; height: 24px; border-radius: 50%; background: ${P.purple}; color: #fff;
+    display: grid; place-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 1px;
+  }
+  .gl-step strong { color: ${P.text}; font-weight: 600; }
+  .gl-phone {
+    width: 170px; margin: 0 auto; background: ${P.purple}; border-radius: 22px; padding: 18px 16px 16px;
+    color: #fff; text-align: center; box-shadow: 0 18px 36px rgba(91, 52, 214, .35);
+  }
+  .gl-phone small { font-size: 10px; opacity: .8; }
+  .gl-phone .amt { font-size: 28px; font-weight: 600; margin: 4px 0 10px; }
+  .gl-phone .row { background: rgba(255,255,255,.16); border-radius: 10px; padding: 7px 10px; font-size: 10.5px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+
+  /* features + faq */
+  .gl-feat { background: #fff; border: 1px solid ${P.line}; }
+  .gl-feat h2 { font-size: 22px; font-weight: 600; margin: 0 0 18px; }
+  .gl-feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+  .gl-feat-item { display: flex; gap: 12px; }
+  .gl-feat-item h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .gl-feat-item p { margin: 0; font-size: 12px; line-height: 1.55; color: ${P.muted}; }
+  .gl-faq { margin-top: 22px; border-top: 1px solid ${P.line}; padding-top: 6px; }
+  .gl-faq button {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: none; border: none; padding: 12px 0; font-size: 13px; font-weight: 500; color: ${P.text};
+    text-align: left; cursor: pointer; border-bottom: 1px solid ${P.line};
+  }
+  .gl-faq p { margin: 0; padding: 10px 0 12px; font-size: 12px; line-height: 1.65; color: ${P.muted}; border-bottom: 1px solid ${P.line}; }
+
+  /* right rail */
+  .gl-rail { padding: 22px 22px 26px; border-left: 1px solid ${P.line}; min-width: 0; }
+  .gl-rail-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .gl-ghost {
+    background: none; border: 1px solid ${P.line}; border-radius: 8px; padding: 7px 14px;
+    font-size: 11.5px; font-weight: 500; color: ${P.text}; cursor: pointer;
+  }
+  .gl-ghost:hover { border-color: ${P.purple}; color: ${P.purple}; }
+  .gl-label { font-size: 9.5px; font-weight: 600; color: ${P.muted}; margin: 18px 0 8px; }
+  .gl-avatars { display: flex; }
+  .gl-av {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px;
+    display: grid; place-items: center; font-size: 9px; font-weight: 600; color: #fff;
+  }
+  .gl-av:first-child { margin-left: 0; }
+  .gl-task { display: flex; align-items: center; border: 1px solid ${P.line}; border-radius: 10px; padding: 4px 4px 4px 12px; background: #fff; }
+  .gl-task input { flex: 1; min-width: 0; border: none; background: none; font-size: 12px; padding: 8px 0; color: ${P.text}; outline-offset: 4px; }
+  .gl-task button { background: none; border: none; cursor: pointer; color: ${P.purple}; font-size: 16px; padding: 6px 10px; }
+  .gl-quote { display: flex; align-items: center; gap: 12px; margin-top: 4px; min-height: 120px; }
+  .gl-quote q { font-size: 13.5px; font-weight: 600; line-height: 1.4; quotes: none; display: block; }
+  .gl-quote small { display: block; margin-top: 8px; font-size: 10.5px; color: ${P.muted}; font-weight: 400; }
+  .gl-quote-badge { width: 54px; height: 54px; border-radius: 50%; background: ${P.lilac}; display: grid; place-items: center; font-weight: 600; color: ${P.purpleDark}; font-size: 15px; flex-shrink: 0; }
+  .gl-dots { display: flex; gap: 6px; justify-content: center; margin: 4px 0 0; }
+  .gl-dots button { width: 7px; height: 7px; border-radius: 50%; border: none; background: #CFC8E6; padding: 0; cursor: pointer; }
+  .gl-dots button.on { background: ${P.purple}; }
+  .gl-add {
+    width: 100%; border: none; border-radius: 10px; background: ${P.lilac}; color: ${P.purpleDark};
+    font-size: 12px; font-weight: 600; padding: 12px; cursor: pointer; margin-top: 16px;
+  }
+  .gl-add:hover { background: #E3D8FF; }
+  .gl-plan {
+    display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 6px 18px rgba(30, 27, 60, .10); margin-bottom: 10px;
+  }
+  .gl-plan.hot { box-shadow: 0 0 0 1.5px ${P.purple}, 0 6px 18px rgba(123, 82, 240, .18); }
+  .gl-plan-ico { width: 32px; height: 32px; border-radius: 50%; background: ${P.lilac}; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+  .gl-plan b { display: block; font-size: 11.5px; font-weight: 600; }
+  .gl-plan small { font-size: 10px; color: ${P.muted}; }
+  .gl-plan button { margin-left: auto; background: ${P.purple}; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+
+  .gl-foot { max-width: 1180px; margin: 16px auto 0; text-align: center; font-size: 11.5px; color: #6C7385; }
+
+  @media (max-width: 1060px) {
+    .gl-window { grid-template-columns: 200px minmax(0, 1fr); }
+    .gl-rail { grid-column: 1 / -1; border-left: none; border-top: 1px solid ${P.line}; }
+  }
+  @media (max-width: 760px) {
+    .gl-page { padding: 14px; }
+    .gl-window { grid-template-columns: 1fr; border-radius: 22px; }
+    .gl-side { border-right: none; border-bottom: 1px solid ${P.line}; padding: 18px 16px; }
+    .gl-groups, .gl-promo { display: none; }
+    .gl-main { padding: 18px 16px 22px; }
+    .gl-hero, .gl-steps { grid-template-columns: 1fr; padding: 24px 22px; }
+    .gl-art { height: 190px; }
+    .gl-feat-grid { grid-template-columns: 1fr; }
+    .gl-rail { padding: 20px 16px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gl * { transition: none !important; }
+  }
 `;
 
-// ─── Design tokens ────────────────────────────────────────────────────────────
-const T = {
-  white: "#FFFFFF",
-  bg: "#F7F9FC",
-  bgAlt: "#EEF3FB",
-  border: "#DDE3EE",
-  borderL: "#E8ECF4",
-  text: "#1B2A3D",
-  sub: "#4A5568",
-  muted: "#718096",
-  shadow: "rgba(27,42,61,0.07)",
-};
-const C = {
-  ink: "#0D1B2A", // deep navy
-  ink2: "#1B2E42", // mid navy
-  surface: "#F4F7FA", // cool light bg
-  white: "#FFFFFF",
-  orange: "#F97316", // primary accent
-  orangeD: "#C2580F",
-  orangeL: "#FFF0E5",
-  steel: "#64748B",
-  border: "#E2E8F0",
-  text: "#1E293B",
-  muted: "#64748B",
-};
+/* ─── Fallback content (used when the industry config leaves a field out) ─ */
+const FALLBACK_STEPS = [
+  {
+    title: "Build the quote",
+    desc: "Add the client, pool size and service schedule, then send a professional quote.",
+  },
+  {
+    title: "Send the invoice",
+    desc: "Email it or share a PDF on WhatsApp. The client gets it the moment the job is done.",
+  },
+  {
+    title: "Get paid",
+    desc: "Clients pay by EFT or card. You get a notification when the money lands.",
+  },
+];
 
-// ─── Smooth scroll helper ─────────────────────────────────────────────────────
-function scrollTo(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-}
+const DEFAULT_STATS = [
+  ["1 400+", "SA pool professionals"],
+  ["R 6M+", "Invoiced monthly"],
+  ["4.9/5", "App store rating"],
+  ["< 60s", "Avg invoice time"],
+];
 
-// ─── Mock Invoice card (plumbing-flavoured) ───────────────────────────────────
-function MockInvoice({ config }) {
-  const lineItems = config.mockLineItems || [
-    {
-      desc: "Monthly Pool Maintenance (x4 visits)",
-      qty: 4,
-      unit: "R480.00",
-      total: "R1 920.00",
-    },
-    {
-      desc: "Algae Treatment & Shock Dose",
-      qty: 1,
-      unit: "R650.00",
-      total: "R650.00",
-    },
-    {
-      desc: "Pool Pump Service & Filter Clean",
-      qty: 1,
-      unit: "R850.00",
-      total: "R850.00",
-    },
-    {
-      desc: "Chemicals – Chlorine & pH Balance",
-      qty: 1,
-      unit: "R420.00",
-      total: "R420.00",
-    },
-  ];
-  const subtotal = config.mockSubtotal || "R3 840.00";
-  const vat = config.mockVat || "R576.00";
-  const total = config.mockTotal || "R4 416.00";
-  const refNo = config.mockRef || "INV-0098";
-  const bizName = config.mockBizName || `${config.label} Services`;
+const AV_COLORS = [
+  "#7B52F0",
+  "#F0845C",
+  "#2FA37A",
+  "#E0527E",
+  "#3E8BE0",
+  "#C29A2B",
+];
 
+/* ─── Small helpers ─────────────────────────────────────────────────────── */
+function Avatar({ label, i }) {
   return (
-    <div
-      style={{
-        background: T.white,
-        borderRadius: 12,
-        border: `1px solid ${T.border}`,
-        overflow: "hidden",
-        fontFamily: "'Barlow', sans-serif",
-        width: "100%",
-        maxWidth: 480,
-        boxShadow: `0 20px 60px ${T.shadow}`,
-      }}
+    <span
+      className="gl-av"
+      style={{ background: AV_COLORS[i % AV_COLORS.length] }}
     >
-      {/* Chrome bar */}
-      <div
-        style={{
-          background: "#F1F5F9",
-          padding: "9px 14px",
-          display: "flex",
-          alignItems: "center",
-          gap: 5,
-        }}
-      >
-        {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-          <span
-            key={c}
-            style={{
-              width: 11,
-              height: 11,
-              borderRadius: "50%",
-              background: c,
-              display: "inline-block",
-            }}
-          />
-        ))}
-        <div
-          style={{
-            flex: 1,
-            background: T.white,
-            borderRadius: 4,
-            height: 20,
-            margin: "0 10px",
-            display: "flex",
-            alignItems: "center",
-            paddingLeft: 9,
-          }}
-        >
-          <span style={{ fontSize: 10, color: T.muted }}>
-            gerboai.com/invoice/{refNo}
-          </span>
-        </div>
-      </div>
-
-      {/* Header */}
-      <div
-        style={{
-          padding: "18px 22px 14px",
-          borderBottom: `2px solid ${config.accent}`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontFamily: "'Barlow Condensed', sans-serif",
-                fontWeight: 900,
-                fontSize: 20,
-                color: config.color,
-                marginBottom: 4,
-              }}
-            >
-              GerboAI
-            </div>
-            <p style={{ fontSize: 11, color: T.muted, margin: 0 }}>{bizName}</p>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <span
-              style={{
-                background: "#DCFCE7",
-                color: "#16A34A",
-                fontSize: 10,
-                fontWeight: 700,
-                padding: "2px 9px",
-                borderRadius: 3,
-              }}
-            >
-              PAID
-            </span>
-            <p
-              style={{
-                fontFamily: "'Barlow Condensed', sans-serif",
-                fontWeight: 800,
-                fontSize: 18,
-                color: config.color,
-                margin: "5px 0 0",
-              }}
-            >
-              {refNo}
-            </p>
-            <p style={{ fontSize: 10, color: T.muted, margin: 0 }}>
-              Issued 4 Jun 2025
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Line items */}
-      <div style={{ padding: "0 22px" }}>
-        <table
-          style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}
-        >
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${T.borderL}` }}>
-              {["Description", "Qty", "Unit", "Total"].map((h) => (
-                <th
-                  key={h}
-                  style={{
-                    padding: "9px 0 7px",
-                    color: T.muted,
-                    fontWeight: 600,
-                    textAlign: h === "Description" ? "left" : "right",
-                    fontSize: 10,
-                  }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {lineItems.map((r, i) => (
-              <tr key={i} style={{ borderBottom: `1px solid ${T.borderL}` }}>
-                <td style={{ padding: "8px 0", color: T.text }}>{r.desc}</td>
-                <td
-                  style={{
-                    padding: "8px 0",
-                    textAlign: "right",
-                    color: T.muted,
-                  }}
-                >
-                  {r.qty}
-                </td>
-                <td
-                  style={{
-                    padding: "8px 0",
-                    textAlign: "right",
-                    color: T.muted,
-                  }}
-                >
-                  {r.unit}
-                </td>
-                <td
-                  style={{
-                    padding: "8px 0",
-                    textAlign: "right",
-                    fontWeight: 600,
-                    color: config.color,
-                  }}
-                >
-                  {r.total}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Totals */}
-      <div
-        style={{
-          padding: "10px 22px 18px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
-          gap: 4,
-        }}
-      >
-        {[
-          ["Subtotal", subtotal],
-          ["VAT (15%)", vat],
-        ].map(([l, v]) => (
-          <div key={l} style={{ display: "flex", gap: 28, fontSize: 11 }}>
-            <span style={{ color: T.muted }}>{l}</span>
-            <span style={{ color: T.text, minWidth: 72, textAlign: "right" }}>
-              {v}
-            </span>
-          </div>
-        ))}
-        <div
-          style={{
-            display: "flex",
-            gap: 28,
-            background: config.color,
-            borderRadius: 6,
-            padding: "5px 12px",
-            marginTop: 5,
-          }}
-        >
-          <span
-            style={{
-              color: "rgba(255,255,255,0.7)",
-              fontSize: 12,
-              fontWeight: 600,
-            }}
-          >
-            Total Due
-          </span>
-          <span
-            style={{
-              color: T.white,
-              fontWeight: 800,
-              fontSize: 14,
-              minWidth: 72,
-              textAlign: "right",
-            }}
-          >
-            {total}
-          </span>
-        </div>
-      </div>
-    </div>
+      {label}
+    </span>
   );
 }
 
-/* ─── Navbar (restyled to match light hero) ──────────────────────────────── */
-function Navbar({ onLogin, onRegister }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-
-  useEffect(() => {
-    const fn = () => { if (window.innerWidth > 768) setOpen(false); };
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const links = ["features", "pricing", "testimonials", "faq"];
-  const AMBER = "#C67C3A";
-  const AMBER_HOVER = "#A9652C";
-
-  const handleNavLink = (id) => {
-    scrollTo(id);
-    setOpen(false);
-  };
-
-  return (
-    <nav
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        background: HC.cream,
-        borderBottom: `1px solid ${HC.creamDark}`,
-        transition: "box-shadow .2s",
-        boxShadow: scrolled ? "0 4px 20px rgba(15,23,42,0.08)" : "none",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "0 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 60,
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              background: "transparent",
-              width: 160,
-              borderRadius: 8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <img src={logotop} alt="GerboAI" style={{ maxWidth: "100%" }} />
-          </div>
-        </div>
-
-        {/* Desktop links */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => scrollTo(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Desktop CTA */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button
-              onClick={onLogin}
-              style={{
-                background: "none",
-                border: `1px solid ${HC.creamDark}`,
-                borderRadius: 8,
-                padding: "7px 18px",
-                color: HC.textMid,
-                fontSize: 13,
-                fontFamily: "'Lato', sans-serif",
-                fontWeight: 600,
-                cursor: "pointer",
-                transition: "border-color .15s, color .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = HC.navy;
-                e.currentTarget.style.color = HC.navy;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = HC.creamDark;
-                e.currentTarget.style.color = HC.textMid;
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={onRegister}
-              style={{
-                background: AMBER,
-                border: "none",
-                borderRadius: 8,
-                padding: "8px 20px",
-                color: HC.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                transition: "background .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = AMBER_HOVER)}
-              onMouseLeave={(e) => (e.currentTarget.style.background = AMBER)}
-            >
-              Start Free →
-            </button>
-          </div>
-        )}
-
-        {/* Hamburger button (mobile only) */}
-        {isMobile && (
-          <button
-            onClick={() => setOpen(!open)}
-            style={{
-              background: "none",
-              border: `1px solid ${HC.creamDark}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              gap: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            aria-label="Toggle menu"
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{
-                  display: "block",
-                  width: 22,
-                  height: 2,
-                  background: HC.navy,
-                  borderRadius: 2,
-                  transition: "transform .2s, opacity .2s",
-                  transformOrigin: "center",
-                  transform:
-                    open && i === 0 ? "translateY(7px) rotate(45deg)"
-                    : open && i === 1 ? "scaleX(0)"
-                    : open && i === 2 ? "translateY(-7px) rotate(-45deg)"
-                    : "none",
-                  opacity: open && i === 1 ? 0 : 1,
-                }}
-              />
-            ))}
-          </button>
-        )}
-      </div>
-
-      {/* Mobile dropdown menu */}
-      {isMobile && (
-        <div
-          style={{
-            maxHeight: open ? 400 : 0,
-            overflow: "hidden",
-            transition: "max-height .3s ease",
-            background: HC.creamMid,
-            borderTop: open ? `1px solid ${HC.creamDark}` : "none",
-          }}
-        >
-          <div style={{ padding: "12px 24px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => handleNavLink(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 16,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  padding: "12px 0",
-                  textAlign: "left",
-                  borderBottom: `1px solid ${HC.creamDark}`,
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-              <button
-                onClick={() => { onLogin(); setOpen(false); }}
-                style={{
-                  background: "none",
-                  border: `1px solid ${HC.creamDark}`,
-                  borderRadius: 8,
-                  padding: "11px",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => { onRegister(); setOpen(false); }}
-                style={{
-                  background: AMBER,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "12px",
-                  color: HC.white,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  fontFamily: "'Lato', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                }}
-              >
-                Start Free →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-}
-function Hero({ onRegister }) {
-  return (
-    <section
-      style={{
-        background: C.cream,
-        padding: "72px 24px 96px",
-        position: "relative",
-        overflow: "hidden",
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-      }}
-    >
-      <style>{heroFontStyle}</style>
-
-      {/* Ambient glow, tinted with aqua */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse 70% 60% at 15% 30%, rgba(99,102,241,.08) 0%, transparent 60%), radial-gradient(ellipse 60% 70% at 90% 15%, rgba(6,182,212,.12) 0%, transparent 55%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Framed "device" container */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          position: "relative",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          gap: 60,
-          flexWrap: "wrap",
-          border: "1px solid rgba(15,23,42,0.08)",
-          borderRadius: 32,
-          padding: "56px 56px",
-          background: "rgba(255,255,255,0.6)",
-          backdropFilter: "blur(6px)",
-          boxShadow:
-            "0 1px 0 rgba(255,255,255,0.6) inset, 0 24px 60px rgba(15,23,42,0.10), 0 4px 16px rgba(15,23,42,0.06)",
-        }}
-      >
-        {/* Left */}
-        <div style={{ flex: "1 1 420px" }}>
-          {/* Badge */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              background: "rgba(6,182,212,0.1)",
-              border: "1px solid rgba(6,182,212,0.28)",
-              borderRadius: 99,
-              padding: "6px 14px",
-              marginBottom: 28,
-            }}
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: C.aqua,
-                display: "inline-block",
-              }}
-            />
-            <span
-              style={{
-                color: C.aqua,
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-              }}
-            >
-              Built for Pool Service &amp; Maintenance Pros
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 700,
-              fontSize: "clamp(2.6rem, 5vw, 4.2rem)",
-              lineHeight: 1.1,
-              color: C.navy,
-              margin: "0 0 24px",
-            }}
-          >
-            Quote your rounds.
-            <br />
-            <em style={{ fontStyle: "italic", color: C.aqua }}>Get paid faster.</em>
-            <br />
-            Run your pool business.
-          </h1>
-
-          <p
-            style={{
-              color: C.textMid,
-              fontSize: "clamp(1rem, 2vw, 1.2rem)",
-              lineHeight: 1.7,
-              margin: "0 0 40px",
-              fontFamily: "'Lato', sans-serif",
-              maxWidth: 480,
-            }}
-          >
-            GerboAI is purpose-built for SA pool service and maintenance
-            professionals. Create recurring service invoices, track chemicals
-            &amp; call-outs, and get paid in under 60 seconds.
-          </p>
-
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40 }}>
-            <button
-              onClick={onRegister}
-              style={{
-                height: 52,
-                padding: "0 32px",
-                background: C.aqua,
-                border: "none",
-                borderRadius: 4,
-                color: C.white,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                transition: "transform .15s, box-shadow .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
-            >
-              Start Free — No Card Needed
-            </button>
-            <button
-              onClick={() => scrollTo("features")}
-              style={{
-                height: 52,
-                padding: "0 28px",
-                background: "transparent",
-                border: `1.5px solid ${C.creamDark}`,
-                borderRadius: 4,
-                color: C.navy,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                transition: "border-color .15s, background .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = C.navy;
-                e.currentTarget.style.background = C.creamMid;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = C.creamDark;
-                e.currentTarget.style.background = "transparent";
-              }}
-            >
-              See How It Works
-            </button>
-          </div>
-
-          {/* Trust row */}
-          <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-            {[
-              "Free plan forever",
-              "VAT-compliant invoices",
-              "WhatsApp invoicing",
-              "SA-built & hosted",
-            ].map((t) => (
-              <span
-                key={t}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                  color: C.textMuted,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: "0.03em",
-                  fontFamily: "'Lato', sans-serif",
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 20 20" fill={C.aqua}>
-                  <path
-                    fillRule="evenodd"
-                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: Invoice preview */}
-        <div style={{ flex: "1 1 340px", display: "flex", justifyContent: "center" }}>
-          <div style={{ position: "relative" }}>
-            <div
-              style={{
-                position: "absolute",
-                top: -18,
-                right: -18,
-                zIndex: 2,
-                background: "#16A34A",
-                color: C.white,
-                borderRadius: 10,
-                padding: "8px 14px",
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                boxShadow: "0 8px 20px rgba(22,163,74,0.35)",
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <span>💰</span> Payment received!
-            </div>
-            <MockInvoice />
-          </div>
-        </div>
-      </div>
-
-      {/* Trusted-by strip below the frame */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "40px auto 0",
-          display: "flex",
-          gap: 40,
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-        }}
-      >
-        <span
-          style={{
-            color: C.textMuted,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            fontFamily: "'Lato', sans-serif",
-          }}
-        >
-          Trusted By African pool service pros
-        </span>
-        {[
-          "Blue Wave Pools JHB",
-          "Cape Aqua Services",
-          "Durban Pool Care",
-          "PE Crystal Clear Pools",
-        ].map((b) => (
-          <span
-            key={b}
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 600,
-              fontSize: 15,
-              color: C.textMuted,
-            }}
-          >
-            {b}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-// ─── Features ─────────────────────────────────────────────────────────────────
-function Features({ config }) {
-  return (
-    <section id="features" className="py-16 sm:py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-3"
-            style={{ color: config.accent }}
-          >
-            Features
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Everything your {config.label.toLowerCase()} business needs
-          </h2>
-          <p className="text-gray-400 mt-3 max-w-xl mx-auto text-sm sm:text-base">
-            No unnecessary extras. Just the tools that matter for how you work.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {config.features.map((f) => (
-            <div
-              key={f.title}
-              className="group p-6 rounded-2xl border border-gray-100 hover:border-transparent transition-all hover:shadow-lg"
-            >
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
-                style={{ background: config.lightBg }}
-              >
-                {f.icon}
-              </div>
-              <h3 className="font-bold text-gray-800 mb-1.5 text-sm">
-                {f.title}
-              </h3>
-              <p className="text-gray-400 text-xs leading-relaxed">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Pricing ──────────────────────────────────────────────────────────────────
-function Pricing({ config, onRegister }) {
-  return (
-    <section
-      id="pricing"
-      style={{ background: config.lightBg }}
-      className="py-16 sm:py-24"
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-3"
-            style={{ color: config.accent }}
-          >
-            Pricing
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Simple, honest pricing
-          </h2>
-          <p className="text-gray-500 mt-3 text-sm sm:text-base">
-            Start free. Upgrade when you're ready. No hidden fees.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {config.pricing.map((plan) => (
-            <div
-              key={plan.name}
-              className={`relative rounded-2xl p-6 flex flex-col ${plan.highlight ? "shadow-xl text-white" : "bg-white border border-gray-200"}`}
-              style={plan.highlight ? { background: config.color } : {}}
-            >
-              {plan.highlight && (
-                <div
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-4 py-1 rounded-full text-white"
-                  style={{ background: config.accent }}
-                >
-                  Most Popular
-                </div>
-              )}
-              <div className="mb-4">
-                <p
-                  className={`font-bold text-sm mb-0.5 ${plan.highlight ? "text-white/70" : "text-gray-500"}`}
-                >
-                  {plan.name}
-                </p>
-                <div className="flex items-baseline gap-1">
-                  <span
-                    className={`text-3xl font-extrabold ${plan.highlight ? "text-white" : "text-gray-900"}`}
-                  >
-                    {plan.price}
-                  </span>
-                  <span
-                    className={`text-sm ${plan.highlight ? "text-white/50" : "text-gray-400"}`}
-                  >
-                    {plan.period}
-                  </span>
-                </div>
-                <p
-                  className={`text-xs mt-1 ${plan.highlight ? "text-white/50" : "text-gray-400"}`}
-                >
-                  {plan.desc}
-                </p>
-              </div>
-              <ul className="space-y-2.5 flex-1 mb-6">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-xs">
-                    <svg
-                      className="w-4 h-4 flex-shrink-0 mt-0.5"
-                      style={{ color: config.accent }}
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span
-                      className={
-                        plan.highlight ? "text-white/80" : "text-gray-600"
-                      }
-                    >
-                      {f}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                onClick={onRegister}
-                className="w-full py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90"
-                style={
-                  plan.highlight
-                    ? { background: config.accent, color: "#fff" }
-                    : { background: config.lightBg, color: config.accentDark }
-                }
-              >
-                {plan.cta}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Testimonials ─────────────────────────────────────────────────────────────
-function Testimonials({ config }) {
-  const statsStrip = config.statsStrip || [
-    ["1 400+", "SA pool professionals"],
-    ["R 6M+", "Invoiced monthly"],
-    ["4.9/5", "App store rating"],
-    ["< 60s", "Avg invoice time"],
-  ];
-
-  return (
-    <section id="testimonials" className="py-16 sm:py-24 bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-3"
-            style={{ color: config.accent }}
-          >
-            Testimonials
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Trusted by {config.label.toLowerCase()} businesses across SA
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {config.testimonials.map((t) => (
-            <div
-              key={t.name}
-              className="p-6 rounded-2xl border border-gray-100 flex flex-col gap-4"
-            >
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={i}
-                    className="w-4 h-4"
-                    style={{ color: config.accent }}
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <p className="text-gray-600 text-sm leading-relaxed flex-1">
-                "{t.quote}"
-              </p>
-              <div className="flex items-center gap-3 pt-2 border-t border-gray-100">
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                  style={{ background: config.accent }}
-                >
-                  {t.avatar}
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-gray-800">{t.name}</p>
-                  <p className="text-xs text-gray-400">{t.role}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Stats band */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px,1fr))",
-            background: config.color,
-            borderRadius: 8,
-            marginTop: 44,
-            overflow: "hidden",
-          }}
-        >
-          {statsStrip.map(([v, l], i) => (
-            <div
-              key={i}
-              style={{
-                padding: "26px 22px",
-                textAlign: "center",
-                borderRight:
-                  i < statsStrip.length - 1
-                    ? "1px solid rgba(255,255,255,0.08)"
-                    : "none",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 900,
-                  fontSize: 34,
-                  color: config.accent,
-                }}
-              >
-                {v}
-              </div>
-              <div
-                style={{
-                  fontFamily: "'Barlow', sans-serif",
-                  fontSize: 12,
-                  color: "rgba(255,255,255,0.45)",
-                  marginTop: 3,
-                }}
-              >
-                {l}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── FAQ ──────────────────────────────────────────────────────────────────────
-function FAQ({ config }) {
-  const [open, setOpen] = useState(null);
-
-  return (
-    <section
-      id="faq"
-      style={{ background: config.lightBg }}
-      className="py-16 sm:py-24"
-    >
-      <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-3"
-            style={{ color: config.accent }}
-          >
-            FAQ
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Common questions
-          </h2>
-        </div>
-        <div className="space-y-3">
-          {config.faqs.map((faq, i) => (
-            <div
-              key={i}
-              className="bg-white rounded-xl border border-gray-200 overflow-hidden"
-            >
-              <button
-                className="w-full flex items-center justify-between px-5 py-4 text-left"
-                onClick={() => setOpen(open === i ? null : i)}
-              >
-                <span className="text-sm font-semibold text-gray-800 pr-4">
-                  {faq.q}
-                </span>
-                <svg
-                  className="w-4 h-4 flex-shrink-0 transition-transform"
-                  style={{
-                    color: config.accent,
-                    transform: open === i ? "rotate(180deg)" : "rotate(0deg)",
-                  }}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {open === i && (
-                <div className="px-5 pb-4 text-sm text-gray-500 leading-relaxed border-t border-gray-100 pt-3">
-                  {faq.a}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── CTA Banner ───────────────────────────────────────────────────────────────
-function CTABanner({ config, onRegister }) {
-  return (
-    <section
-      style={{
-        background: `linear-gradient(135deg, ${config.color} 0%, ${config.colorDark || config.color} 100%)`,
-        padding: "80px 28px",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          bottom: -80,
-          right: -80,
-          width: 420,
-          height: 420,
-          borderRadius: "50%",
-          background: config.accent,
-          opacity: 0.06,
-          filter: "blur(80px)",
-        }}
-      />
-      <div
-        style={{
-          maxWidth: 680,
-          margin: "0 auto",
-          textAlign: "center",
-          position: "relative",
-        }}
-      >
-        <div style={{ fontSize: 44, marginBottom: 14 }}>{config.icon}</div>
-        <h2
-          style={{
-            fontFamily: "'Barlow Condensed', sans-serif",
-            fontWeight: 900,
-            fontSize: "clamp(28px,4vw,50px)",
-            color: T.white,
-            margin: "0 0 14px",
-            letterSpacing: -0.4,
-          }}
-        >
-          Ready to get paid faster?
-        </h2>
-        <p
-          style={{
-            color: "rgba(255,255,255,0.45)",
-            fontSize: 15,
-            margin: "0 0 34px",
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          Join hundreds of {config.label.toLowerCase()} businesses already using
-          GerboAI.
-        </p>
-        <div
-          style={{
-            display: "flex",
-            gap: 12,
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <button
-            onClick={onRegister}
-            style={{
-              background: config.accent,
-              border: "none",
-              borderRadius: 8,
-              padding: "14px 34px",
-              color: T.white,
-              fontSize: 15,
-              fontWeight: 800,
-              fontFamily: "'Barlow Condensed', sans-serif",
-              cursor: "pointer",
-              letterSpacing: 0.3,
-              boxShadow: `0 6px 22px ${config.accent}60`,
-            }}
-          >
-            START FOR FREE
-          </button>
-          <button
-            onClick={() => scrollTo("pricing")}
-            style={{
-              background: "rgba(255,255,255,0.07)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              borderRadius: 8,
-              padding: "14px 26px",
-              color: "rgba(255,255,255,0.7)",
-              fontSize: 14,
-              fontWeight: 600,
-              fontFamily: "'Barlow', sans-serif",
-              cursor: "pointer",
-            }}
-          >
-            See all plans →
-          </button>
-        </div>
-        <p
-          style={{
-            color: "rgba(255,255,255,0.2)",
-            fontSize: 11.5,
-            marginTop: 18,
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          No credit card required · Free plan forever · Cancel anytime
-        </p>
-      </div>
-    </section>
-  );
-}
-
-// ─── Footer ───────────────────────────────────────────────────────────────────
-function Footer({ config, onLogin, onRegister }) {
-  const cols = [
-    {
-      title: "Product",
-      links: [
-        "Features",
-        "Pricing",
-        "Service Schedules",
-        "Chemical Invoicing",
-        "WhatsApp Delivery",
-      ],
-    },
-    {
-      title: "Resources",
-      links: ["Help Centre", "Video Guides", "Blog", "API Docs", "Community"],
-    },
-    {
-      title: "Company",
-      links: [
-        "About GerboAI",
-        "Contact Us",
-        "Privacy Policy",
-        "Terms of Service",
-        "Made in Africa",
-      ],
-    },
-  ];
-
-  return (
-    <footer
-      style={{
-        background: "#0C1929",
-        borderTop: "1px solid rgba(255,255,255,0.05)",
-        padding: "52px 28px 28px",
-      }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "2fr repeat(3, 1fr)",
-            gap: 40,
-            marginBottom: 44,
-          }}
-        >
-          {/* Brand column */}
-          <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                marginBottom: 16,
-              }}
-            >
-              
-              <div>
-                <img src={logo} width={100} alt="" />
-              </div>
-            </div>
-            <p
-              style={{
-                color: "rgba(255,255,255,0.3)",
-                fontSize: 13,
-                lineHeight: 1.7,
-                fontFamily: "'Barlow', sans-serif",
-                marginBottom: 18,
-                maxWidth: 220,
-              }}
-            >
-              Professional invoicing software built for African{" "}
-              {config.label.toLowerCase()} and maintenance businesses.
-            </p>
-            <button
-              onClick={onRegister}
-              style={{
-                background: config.accent,
-                border: "none",
-                borderRadius: 6,
-                padding: "9px 18px",
-                color: T.white,
-                fontSize: 12.5,
-                fontWeight: 700,
-                fontFamily: "'Barlow', sans-serif",
-                cursor: "pointer",
-              }}
-            >
-              Get started free
-            </button>
-          </div>
-
-          {/* Link columns */}
-          {cols.map((col, i) => (
-            <div key={i}>
-              <p
-                style={{
-                  fontFamily: "'Barlow', sans-serif",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  color: "rgba(255,255,255,0.45)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  margin: "0 0 14px",
-                }}
-              >
-                {col.title}
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
-                {col.links.map((l) => (
-                  <a
-                    key={l}
-                    href="#"
-                    style={{
-                      color: "rgba(255,255,255,0.35)",
-                      fontSize: 13,
-                      fontFamily: "'Barlow', sans-serif",
-                      textDecoration: "none",
-                      transition: "color 0.15s",
-                    }}
-                    onMouseEnter={(e) => (e.target.style.color = T.white)}
-                    onMouseLeave={(e) =>
-                      (e.target.style.color = "rgba(255,255,255,0.35)")
-                    }
-                  >
-                    {l}
-                  </a>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom bar */}
-        <div
-          style={{
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-            paddingTop: 22,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 10,
-          }}
-        >
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            © {new Date().getFullYear()} GerboAI. All rights reserved.
-          </p>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            Proudly  African
-          </p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-// ─── Main page ────────────────────────────────────────────────────────────────
-export default function SubdomainLandingPage() {
+/* ─── Page ──────────────────────────────────────────────────────────────── */
+export default function PoolServicesLanding() {
   const navigate = useNavigate();
   const { subdomain } = useSubdomain();
-  const config = getIndustryConfig(subdomain);
+  const config = getIndustryConfig(subdomain) || {};
+
+  const [quote, setQuote] = useState(0);
+  const [faqOpen, setFaqOpen] = useState(null);
+  const [task, setTask] = useState("");
 
   const goLogin = () => navigate("/login");
   const goRegister = () => {
-  localStorage.setItem("pendingDashboardId", "poolservices"); // use the real id
-  navigate("/register?industry=poolservices");
-};
+    localStorage.setItem("pendingDashboardId", "poolservices");
+    navigate("/register?industry=poolservices");
+  };
+
+  const features = (config.features || []).slice(0, 6);
+  const testimonials = config.testimonials || [];
+  const faqs = (config.faqs || []).slice(0, 3);
+  const plans = config.pricing || [];
+  const steps = config.steps || FALLBACK_STEPS;
+  const label = (config.label || "pool service").toLowerCase();
+
+  // rotate the quote slowly; clicking a dot also changes it
+  useEffect(() => {
+    if (testimonials.length < 2) return;
+    const t = setInterval(
+      () => setQuote((q) => (q + 1) % testimonials.length),
+      7000,
+    );
+    return () => clearInterval(t);
+  }, [testimonials.length]);
+
+  const activeQuote = testimonials[quote];
+  const title =
+    config.metaTitle ||
+    "Invoicing Software for Pool Service & Maintenance Businesses | GerboAI";
+  const desc =
+    config.metaDescription ||
+    "Create recurring service invoices, track chemicals and call-outs, and send VAT-compliant invoices in under 60 seconds. Built for African pool service and maintenance professionals. Free plan available, no credit card required.";
+  const url = `https://${subdomain}.gerboai.com/`;
+
+  const onTask = (e) => {
+    e.preventDefault();
+    goRegister();
+  };
 
   return (
     <>
-      <style>{fontStyle}</style>
-      <div
-        style={{
-          minHeight: "100vh",
-          fontFamily: "'Barlow', sans-serif",
-          background: T.bg,
-          color: T.text,
-        }}
-      >
-        <Navbar config={config} onLogin={goLogin} onRegister={goRegister} />
-        <Hero config={config} onRegister={goRegister} />
-        <Features config={config} />
-        <Pricing config={config} onRegister={goRegister} />
-        <Testimonials config={config} />
-        <FAQ config={config} />
-        <CTABanner config={config} onRegister={goRegister} />
-        <Footer config={config} onLogin={goLogin} onRegister={goRegister} />
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={url} />
+        <meta property="og:site_name" content="GerboAI" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={desc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={`${url}og-image.jpg`} />
+        <meta property="og:locale" content="en_ZA" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={desc} />
+        <meta name="twitter:image" content={`${url}og-image.jpg`} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: `GerboAI for ${config.label || "Pool Services"}`,
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            url,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            ...(config.ratingValue && config.ratingCount
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: config.ratingValue,
+                    ratingCount: config.ratingCount,
+                  },
+                }
+              : {}),
+          })}
+        </script>
+        {config.faqs?.length > 0 && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: config.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            })}
+          </script>
+        )}
+      </Helmet>
+
+      <style>{css}</style>
+
+      <div className="gl gl-page">
+        <section className="gl-window" id="top">
+          {/* ───────── Sidebar ───────── */}
+          <aside className="gl-side">
+            <img
+              src={logotop}
+              alt="GerboAI"
+              style={{ width: 130, maxWidth: "100%" }}
+            />
+
+            <div className="gl-groups">
+              <div className="gl-group">
+                <h4>General</h4>
+                <button className="gl-nav on" onClick={goRegister}>
+                  <span className="gl-ico">🏠</span>Dashboard
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🏊</span>Service rounds
+                </button>
+              </div>
+              <div className="gl-group">
+                <h4>Work</h4>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">📝</span>Quotes
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🧪</span>Chemicals
+                </button>
+              </div>
+              <div className="gl-group">
+                <h4>Money</h4>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">👤</span>Clients
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🧾</span>Invoices
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">💳</span>Payments
+                </button>
+              </div>
+            </div>
+
+            <div className="gl-promo">
+              <div style={{ fontSize: 30 }}>🏊</div>
+              <p>Free plan available. No credit card needed.</p>
+              <button onClick={goRegister}>Create account ›</button>
+            </div>
+          </aside>
+
+          {/* ───────── Main ───────── */}
+          <main className="gl-main">
+            <div className="gl-search">
+              <span aria-hidden="true">🔍</span>
+              <input
+                type="text"
+                placeholder="Search jobs, clients or invoices"
+                aria-label="Search"
+                onFocus={goRegister}
+                readOnly
+              />
+            </div>
+
+            <p className="gl-crumb">Contractor's dashboard</p>
+            <p className="gl-title">Dashboard</p>
+
+            {/* Banner 1: hero */}
+            <div className="gl-card gl-hero">
+              <div>
+                <h1>
+                  {"Quote your rounds, get paid faster, run your pool business"}
+                </h1>
+                <p>
+                  {
+                    "Create recurring service invoices, track chemicals and call-outs, and get paid in under 60 seconds."
+                  }
+                </p>
+                <button className="gl-btn-white" onClick={goRegister}>
+                  {config.cta || "Start Now"}
+                </button>
+              </div>
+              <div className="gl-art" aria-hidden="true">
+                <span
+                  className="gl-tree"
+                  style={{ width: 54, height: 120, left: 4, bottom: 10 }}
+                />
+                <span
+                  className="gl-tree"
+                  style={{
+                    width: 36,
+                    height: 80,
+                    left: 52,
+                    bottom: 4,
+                    opacity: 0.8,
+                  }}
+                />
+                <span
+                  className="gl-tree"
+                  style={{
+                    width: 40,
+                    height: 90,
+                    right: 4,
+                    bottom: 8,
+                    opacity: 0.85,
+                  }}
+                />
+                <div
+                  className="gl-float"
+                  style={{ left: "18%", top: 6, width: 150 }}
+                >
+                  <b>Weekly pool service</b>
+                  Technician on site 08:00
+                  <br />
+                  <span className="gl-pill">Scheduled</span>
+                </div>
+                <div
+                  className="gl-float"
+                  style={{ right: "4%", bottom: 14, width: 140 }}
+                >
+                  <b>R 4,850</b>
+                  Invoice #1042
+                  <br />
+                  <span className="gl-pill">Paid</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Banner 2: how it works */}
+            <div className="gl-card gl-steps">
+              <div>
+                <h2>Quote and invoice in under 60 seconds</h2>
+                {steps.map((s, i) => (
+                  <div className="gl-step" key={i}>
+                    <span className="n">{i + 1}</span>
+                    <div>
+                      <strong>{s.title}.</strong> {s.desc}
+                    </div>
+                  </div>
+                ))}
+                <button
+                  className="gl-btn-purple"
+                  onClick={goRegister}
+                  style={{ marginTop: 8 }}
+                >
+                  Start now
+                </button>
+              </div>
+              <div className="gl-phone" aria-hidden="true">
+                <small>Invoice #1042</small>
+                <div className="amt">R 4,850</div>
+                <div className="row">
+                  <span>Labour</span>
+                  <span>R 2,600</span>
+                </div>
+                <div className="row">
+                  <span>Chemicals</span>
+                  <span>R 2,250</span>
+                </div>
+                <div
+                  className="row"
+                  style={{
+                    background: "#fff",
+                    color: P.purpleDark,
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>Paid by card</span>
+                  <span>✓</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Banner 3: features + FAQ */}
+            <div className="gl-card gl-feat">
+              <h2>Every tool your {label} business needs</h2>
+              <div className="gl-feat-grid">
+                {features.map((f, i) => (
+                  <div className="gl-feat-item" key={i}>
+                    <span
+                      className="gl-ico"
+                      style={{ width: 36, height: 36, fontSize: 17 }}
+                    >
+                      {f.icon}
+                    </span>
+                    <div>
+                      <h3>{f.title}</h3>
+                      <p>{f.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {faqs.length > 0 && (
+                <div className="gl-faq">
+                  {faqs.map((f, i) => (
+                    <div key={i}>
+                      <button
+                        onClick={() => setFaqOpen(faqOpen === i ? null : i)}
+                        aria-expanded={faqOpen === i}
+                      >
+                        {f.q}
+                        <span style={{ color: P.purple, fontSize: 16 }}>
+                          {faqOpen === i ? "−" : "+"}
+                        </span>
+                      </button>
+                      {faqOpen === i && <p>{f.a}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </main>
+
+          {/* ───────── Right rail ───────── */}
+          <aside className="gl-rail">
+            <div className="gl-rail-top">
+              <button className="gl-ghost" onClick={goLogin}>
+                Sign in
+              </button>
+            </div>
+
+            {testimonials.length > 0 && (
+              <>
+                <p className="gl-label" style={{ marginTop: 0 }}>
+                  Our clients
+                </p>
+                <div className="gl-avatars">
+                  {testimonials.slice(0, 6).map((t, i) => (
+                    <Avatar key={i} label={t.avatar} i={i} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            <p className="gl-label">Add a quick task</p>
+            <form className="gl-task" onSubmit={onTask}>
+              <input
+                value={task}
+                onChange={(e) => setTask(e.target.value)}
+                placeholder="Enter your business name"
+                aria-label="Your business name"
+              />
+              <button type="submit" aria-label="Get started">
+                ➤
+              </button>
+            </form>
+
+            {activeQuote && (
+              <>
+                <p className="gl-label">What owners say</p>
+                <div className="gl-quote">
+                  <span className="gl-quote-badge">{activeQuote.avatar}</span>
+                  <q>
+                    {activeQuote.quote}
+                    <small>
+                      {activeQuote.name}, {activeQuote.role}
+                    </small>
+                  </q>
+                </div>
+                <div className="gl-dots">
+                  {testimonials.map((_, i) => (
+                    <button
+                      key={i}
+                      className={i === quote ? "on" : ""}
+                      onClick={() => setQuote(i)}
+                      aria-label={`Show testimonial ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {
+              <>
+                <p className="gl-label">In numbers</p>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8,
+                  }}
+                >
+                  {(config.stats || config.statsStrip || DEFAULT_STATS)
+                    .slice(0, 4)
+                    .map(([v, l], i) => (
+                      <div
+                        key={i}
+                        style={{
+                          background: P.lilacSoft,
+                          borderRadius: 10,
+                          padding: "10px 12px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 16,
+                            fontWeight: 600,
+                            color: P.purpleDark,
+                          }}
+                        >
+                          {v}
+                        </div>
+                        <div style={{ fontSize: 10, color: P.muted }}>{l}</div>
+                      </div>
+                    ))}
+                </div>
+              </>
+            }
+
+            <button className="gl-add" onClick={goRegister}>
+              + Start free
+            </button>
+
+            {plans.length > 0 && (
+              <>
+                <p
+                  className="gl-label"
+                  style={{ marginTop: 22, fontSize: 13, color: P.text }}
+                >
+                  Plans
+                </p>
+                {plans.map((p, i) => (
+                  <div
+                    className={`gl-plan${p.highlight ? " hot" : ""}`}
+                    key={i}
+                  >
+                    <span className="gl-plan-ico">
+                      {p.highlight ? "⭐" : "🏷️"}
+                    </span>
+                    <div>
+                      <b>{p.name}</b>
+                      <small>
+                        {p.price}
+                        {p.period}
+                      </small>
+                    </div>
+                    <button onClick={goRegister}>Choose</button>
+                  </div>
+                ))}
+              </>
+            )}
+          </aside>
+        </section>
+
+        <p className="gl-foot">
+          © {new Date().getFullYear()} GerboAI. Proudly African.
+        </p>
       </div>
     </>
   );

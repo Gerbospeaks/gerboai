@@ -1,1130 +1,650 @@
-
-
-import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Helmet from "react-helmet";
 import { useSubdomain } from "../../hooks/useSubdomain";
 import { getIndustryConfig } from "../../config/industryConfig";
-import logo from "../../assets/img/security-logo.png";
 import logotop from "../../assets/img/security-logo-top.png";
-import { HC, heroFontStyle } from "../../styles/landingTokens";
 import google from "../../assets/google-play.png";
-import Helmet from "react-helmet";
-// ─── Smooth scroll helper ─────────────────────────────────────────────────────
-function scrollTo(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-}
-/* ─── Navbar (restyled to match light hero) ──────────────────────────────── */
-function Navbar({ onLogin, onRegister }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-
-  useEffect(() => {
-    const fn = () => { if (window.innerWidth > 768) setOpen(false); };
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const links = ["features", "pricing", "testimonials", "faq"];
-  const AMBER = "#C67C3A";
-  const AMBER_HOVER = "#A9652C";
-
-  const handleNavLink = (id) => {
-    scrollTo(id);
-    setOpen(false);
-  };
-
-  return (
-    <nav
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        background: HC.cream,
-        borderBottom: `1px solid ${HC.creamDark}`,
-        transition: "box-shadow .2s",
-        boxShadow: scrolled ? "0 4px 20px rgba(15,23,42,0.08)" : "none",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "0 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 60,
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              background: "transparent",
-              width: 160,
-              borderRadius: 8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <img src={logotop} alt="GerboAI" style={{ maxWidth: "100%" }} />
-          </div>
-        </div>
-
-        {/* Desktop links */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => scrollTo(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Desktop CTA */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button
-              onClick={onLogin}
-              style={{
-                background: "none",
-                border: `1px solid ${HC.creamDark}`,
-                borderRadius: 8,
-                padding: "7px 18px",
-                color: HC.textMid,
-                fontSize: 13,
-                fontFamily: "'Lato', sans-serif",
-                fontWeight: 600,
-                cursor: "pointer",
-                transition: "border-color .15s, color .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = HC.navy;
-                e.currentTarget.style.color = HC.navy;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = HC.creamDark;
-                e.currentTarget.style.color = HC.textMid;
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={onRegister}
-              style={{
-                background: AMBER,
-                border: "none",
-                borderRadius: 8,
-                padding: "8px 20px",
-                color: HC.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                transition: "background .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = AMBER_HOVER)}
-              onMouseLeave={(e) => (e.currentTarget.style.background = AMBER)}
-            >
-              Start Free →
-            </button>
-          </div>
-        )}
-
-        {/* Hamburger button (mobile only) */}
-        {isMobile && (
-          <button
-            onClick={() => setOpen(!open)}
-            style={{
-              background: "none",
-              border: `1px solid ${HC.creamDark}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              gap: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            aria-label="Toggle menu"
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{
-                  display: "block",
-                  width: 22,
-                  height: 2,
-                  background: HC.navy,
-                  borderRadius: 2,
-                  transition: "transform .2s, opacity .2s",
-                  transformOrigin: "center",
-                  transform:
-                    open && i === 0 ? "translateY(7px) rotate(45deg)"
-                    : open && i === 1 ? "scaleX(0)"
-                    : open && i === 2 ? "translateY(-7px) rotate(-45deg)"
-                    : "none",
-                  opacity: open && i === 1 ? 0 : 1,
-                }}
-              />
-            ))}
-          </button>
-        )}
-      </div>
-
-      {/* Mobile dropdown menu */}
-      {isMobile && (
-        <div
-          style={{
-            maxHeight: open ? 400 : 0,
-            overflow: "hidden",
-            transition: "max-height .3s ease",
-            background: HC.creamMid,
-            borderTop: open ? `1px solid ${HC.creamDark}` : "none",
-          }}
-        >
-          <div style={{ padding: "12px 24px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => handleNavLink(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 16,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  padding: "12px 0",
-                  textAlign: "left",
-                  borderBottom: `1px solid ${HC.creamDark}`,
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-              <button
-                onClick={() => { onLogin(); setOpen(false); }}
-                style={{
-                  background: "none",
-                  border: `1px solid ${HC.creamDark}`,
-                  borderRadius: 8,
-                  padding: "11px",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => { onRegister(); setOpen(false); }}
-                style={{
-                  background: AMBER,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "12px",
-                  color: HC.white,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  fontFamily: "'Lato', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                }}
-              >
-                Start Free →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-}
-const C = {
+/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+const P = {
+  accent: "#2F4A6B", // steel blue
+  accentDark: "#1F334D",
+  accentLight: "#EBF1F7",
+  accentMid: "#CFDCEA",
+  page: "#dee4eb",
+  main: "#f7f9fb",
+  white: "#ffffff",
   ink: "#0A1628",
-  ink2: "#0F2040",
-  surface: "#F4F7FA",
-  white: "#FFFFFF",
-  blue: "#2563EB",
-  blueD: "#1D4ED8",
-  blueL: "#EFF6FF",
-  steel: "#64748B",
-  border: "#E2E8F0",
-  text: "#1E293B",
-  muted: "#64748B",
+  text: "#475569",
+  muted: "#8593A6",
+  line: "#e7ecf2",
 };
-function Hero({ onRegister }) {
+
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+  .sg-page { min-height:100vh; background:${P.page}; padding:40px 24px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
+  .sg-frame { max-width:1180px; margin:0 auto; background:${P.white}; border-radius:28px; overflow:hidden; overflow:clip; display:grid; grid-template-columns:220px minmax(0,1fr) 290px; grid-template-rows:minmax(0,1fr); height:min(760px, calc(100vh - 80px)); min-height:620px; box-shadow:0 20px 60px rgba(10,22,40,.14); }
+  .sg-side { padding:28px 22px 22px; display:flex; flex-direction:column; border-right:1px solid ${P.line}; overflow-y:auto; }
+  .sg-main { background:${P.main}; padding:22px 18px 0; overflow-y:auto; }
+  .sg-right { padding:22px 20px; border-left:1px solid ${P.line}; overflow-y:auto; }
+
+  .sg-group { font-size:10px; color:${P.muted}; margin:22px 0 8px; }
+  .sg-nav { display:flex; align-items:center; gap:12px; width:100%; padding:9px 4px; background:none; border:none; font:500 11.5px 'Poppins',sans-serif; color:${P.text}; cursor:pointer; text-align:left; border-radius:8px; }
+  .sg-nav:hover, .sg-nav.active { color:${P.accent}; }
+  .sg-nav:focus-visible, .sg-btn:focus-visible, .sg-plus:focus-visible { outline:2px solid ${P.accent}; outline-offset:2px; }
+  .sg-nav .ico { width:18px; text-align:center; font-size:14px; }
+
+  .sg-contact { margin-top:auto; border-radius:16px; background:${P.white}; box-shadow:0 8px 24px rgba(10,22,40,.12); padding:14px; text-align:center; }
+
+  .sg-card { border-radius:12px; padding:26px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(10,22,40,.08); overflow:hidden; position:relative; }
+  .sg-card h2 { font-size:clamp(1.3rem,2.4vw,1.75rem); line-height:1.25; font-weight:500; margin:0 0 14px; }
+  .sg-card p { font-size:11px; line-height:1.6; margin:0 0 18px; max-width:300px; }
+
+  .sg-section { background:${P.white}; border-radius:12px; padding:24px; margin-bottom:14px; box-shadow:0 2px 8px rgba(10,22,40,.08); scroll-margin-top:12px; }
+  .sg-section h2 { font-size:1.2rem; font-weight:500; margin:0 0 16px; }
+  .sg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .sg-tile { border:1px solid ${P.line}; border-radius:10px; padding:14px; display:flex; flex-direction:column; }
+  .sg-tile h3 { font-size:12px; font-weight:600; margin:0 0 4px; }
+  .sg-tile p, .sg-tile li { font-size:10.5px; line-height:1.6; color:${P.text}; margin:0; }
+  .sg-tile ul { padding-left:16px; margin:10px 0 14px; flex:1; }
+  .sg-faq { border-top:1px solid ${P.line}; padding:11px 0; font-size:11.5px; }
+  .sg-faq summary { cursor:pointer; font-weight:600; }
+  .sg-faq p { color:${P.text}; line-height:1.7; margin:8px 0 0; }
+
+  .sg-btn { border:none; border-radius:6px; padding:10px 18px; font:600 11px 'Poppins',sans-serif; cursor:pointer; transition:transform .15s, background .15s; }
+  .sg-btn:hover { transform:translateY(-1px); }
+  .sg-btn.white { background:${P.white}; color:${P.ink}; }
+  .sg-btn.accent { background:${P.accent}; color:${P.white}; }
+  .sg-btn.accent:hover { background:${P.accentDark}; }
+  .sg-btn.soft { background:${P.accentMid}; color:${P.accentDark}; width:100%; padding:11px; }
+
+  .sg-label { font-size:9px; color:${P.muted}; margin:18px 0 8px; letter-spacing:.04em; }
+  .sg-avatars { display:flex; align-items:center; }
+  .sg-avatar { width:26px; height:26px; border-radius:50%; border:2px solid #fff; background:${P.accentMid}; color:${P.accentDark}; font-size:8.5px; font-weight:600; display:grid; place-items:center; margin-left:-6px; }
+  .sg-avatar:first-child { margin-left:0; }
+  .sg-plus { width:26px; height:26px; border-radius:50%; border:1px dashed ${P.muted}; background:none; color:${P.muted}; margin-left:6px; cursor:pointer; font-size:13px; line-height:1; }
+
+  .sg-input { display:flex; align-items:center; border:1px solid ${P.line}; border-radius:10px; padding:4px 6px 4px 12px; box-shadow:0 2px 6px rgba(10,22,40,.05); }
+  .sg-input input { flex:1; border:none; outline:none; font:400 11px 'Poppins',sans-serif; min-width:0; background:transparent; }
+
+  .sg-row { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; box-shadow:0 4px 14px rgba(10,22,40,.1); background:#fff; }
+
+  .sg-art { flex-shrink:0; position:relative; width:230px; height:130px; }
+
+  @media (max-width: 1060px) {
+    .sg-frame { grid-template-columns:200px minmax(0,1fr); grid-template-rows:none; height:auto; }
+    .sg-right { grid-column:1 / -1; border-left:none; border-top:1px solid ${P.line}; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0 28px; }
+  }
+  @media (max-width: 720px) {
+    .sg-page { padding:12px; }
+    .sg-frame { grid-template-columns:minmax(0,1fr); border-radius:20px; }
+    .sg-side { border-right:none; border-bottom:1px solid ${P.line}; padding:18px; }
+    .sg-contact { display:none; }
+    .sg-side { flex-direction:row; flex-wrap:wrap; gap:6px; }
+    .sg-side > img { flex-basis:100%; object-fit:contain; object-position:left; }
+    .sg-side > div:not(.sg-contact) { display:contents; }
+    .sg-group { display:none; }
+    .sg-nav { width:auto; gap:6px; padding:6px 10px; border:1px solid ${P.line}; border-radius:99px; }
+    .sg-card { flex-direction:column; align-items:flex-start; }
+    .sg-art { align-self:center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sg-btn { transition:none; } }
+`;
+
+const scrollToId = (id) =>
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+function Avatars({ initials, onAdd }) {
   return (
-    <section
-      style={{
-        background: C.cream,
-        padding: "72px 24px 96px",
-        position: "relative",
-        overflow: "hidden",
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-      }}
-    >
-      <style>{heroFontStyle}</style>
-
-      {/* Ambient glow, tinted with steel blue */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse 70% 60% at 15% 30%, rgba(99,102,241,.08) 0%, transparent 60%), radial-gradient(ellipse 60% 70% at 90% 15%, rgba(30,64,90,.12) 0%, transparent 55%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Framed "device" container */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          position: "relative",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          gap: 60,
-          flexWrap: "wrap",
-          border: "1px solid rgba(15,23,42,0.08)",
-          borderRadius: 32,
-          padding: "56px 56px",
-          background: "rgba(255,255,255,0.6)",
-          backdropFilter: "blur(6px)",
-          boxShadow:
-            "0 1px 0 rgba(255,255,255,0.6) inset, 0 24px 60px rgba(15,23,42,0.10), 0 4px 16px rgba(15,23,42,0.06)",
-        }}
-      >
-        {/* Left */}
-        <div style={{ flex: "1 1 420px" }}>
-          {/* Badge */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              background: "rgba(30,64,90,0.1)",
-              border: "1px solid rgba(30,64,90,0.28)",
-              borderRadius: 99,
-              padding: "6px 14px",
-              marginBottom: 28,
-            }}
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: C.steel,
-                display: "inline-block",
-              }}
-            />
-            <span
-              style={{
-                color: C.steel,
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-              }}
-            >
-              Built for Security &amp; Guarding Companies
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 700,
-              fontSize: "clamp(2.6rem, 5vw, 4.2rem)",
-              lineHeight: 1.1,
-              color: C.navy,
-              margin: "0 0 24px",
-            }}
-          >
-            Invoice your contracts.
-            <br />
-            <em style={{ fontStyle: "italic", color: C.steel }}>Get paid faster.</em>
-            <br />
-            Run your security business.
-          </h1>
-
-          <p
-            style={{
-              color: C.textMid,
-              fontSize: "clamp(1rem, 2vw, 1.2rem)",
-              lineHeight: 1.7,
-              margin: "0 0 40px",
-              fontFamily: "'Lato', sans-serif",
-              maxWidth: 480,
-            }}
-          >
-            GerboAI is purpose-built for SA security and guarding companies.
-            Create recurring contract invoices, track armed-response
-            call-outs, and get paid in under 60 seconds.
-          </p>
-
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40 }}>
-            <button
-              onClick={onRegister}
-              style={{
-                height: 52,
-                padding: "0 32px",
-                background: C.steel,
-                border: "none",
-                borderRadius: 4,
-                color: C.white,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                transition: "transform .15s, box-shadow .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
-            >
-              Start Free — No Card Needed
-            </button>
-            <button
-              onClick={() => scrollTo("features")}
-              style={{
-                height: 52,
-                padding: "0 28px",
-                background: "transparent",
-                border: `1.5px solid ${C.creamDark}`,
-                borderRadius: 4,
-                color: C.navy,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                transition: "border-color .15s, background .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = C.navy;
-                e.currentTarget.style.background = C.creamMid;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = C.creamDark;
-                e.currentTarget.style.background = "transparent";
-              }}
-            >
-              See How It Works
-            </button>
-          </div>
-
-          {/* Trust row */}
-          <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-            {[
-              "Free plan forever",
-              "VAT-compliant invoices",
-              "WhatsApp invoicing",
-              "SA-built & hosted",
-            ].map((t) => (
-              <span
-                key={t}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                  color: C.textMuted,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: "0.03em",
-                  fontFamily: "'Lato', sans-serif",
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 20 20" fill={C.steel}>
-                  <path
-                    fillRule="evenodd"
-                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: Invoice preview */}
-        <div style={{ flex: "1 1 340px", display: "flex", justifyContent: "center" }}>
-          <div style={{ position: "relative" }}>
-            <div
-              style={{
-                position: "absolute",
-                top: -18,
-                right: -18,
-                zIndex: 2,
-                background: "#16A34A",
-                color: C.white,
-                borderRadius: 10,
-                padding: "8px 14px",
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                boxShadow: "0 8px 20px rgba(22,163,74,0.35)",
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              <span>💰</span> Payment received!
-            </div>
-            <MockInvoice />
-          </div>
-        </div>
-      </div>
-
-      {/* Trusted-by strip below the frame */}
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "40px auto 0",
-          display: "flex",
-          gap: 40,
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-        }}
-      >
-        <span
-          style={{
-            color: C.textMuted,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            fontFamily: "'Lato', sans-serif",
-          }}
-        >
-          Trusted By African security companies
+    <div className="sg-avatars">
+      {initials.map((n) => (
+        <span key={n} className="sg-avatar" aria-hidden="true">
+          {n}
         </span>
-        {[
-          "Sentinel Guarding Group",
-          "Cape Shield Security",
-          "Joburg Armed Response",
-          "Durban Watch Services",
-        ].map((b) => (
-          <span
-            key={b}
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 600,
-              fontSize: 15,
-              color: C.textMuted,
-            }}
-          >
-            {b}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-// ─── Features ─────────────────────────────────────────────────────────────────
-function Features({ config }) {
-  return (
-    <section id="features" className="py-16 sm:py-24 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-3"
-            style={{ color: config.accent }}
-          >
-            Features
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Everything your {config.label.toLowerCase()} business needs
-          </h2>
-          <p className="text-gray-400 mt-3 max-w-xl mx-auto text-sm sm:text-base">
-            No unnecessary extras. Just the tools that matter for how you work.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {config.features.map((f) => (
-            <div
-              key={f.title}
-              className="group p-6 rounded-2xl border border-gray-100 hover:border-transparent transition-all hover:shadow-lg"
-              style={{ "--hover-bg": config.lightBg }}
-            >
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
-                style={{ background: config.lightBg }}
-              >
-                {f.icon}
-              </div>
-              <h3 className="font-bold text-gray-800 mb-1.5 text-sm">{f.title}</h3>
-              <p className="text-gray-400 text-xs leading-relaxed">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-/* ─── Mock Invoice UI ───────────────────────────────────────────────────── */
-function MockInvoice() {
-  return (
-    <div
-      style={{
-        background: C.white,
-        borderRadius: 16,
-        boxShadow: "0 32px 80px rgba(10,22,40,0.35)",
-        overflow: "hidden",
-        fontFamily: "'Barlow', sans-serif",
-        border: `1px solid ${C.border}`,
-        maxWidth: 520,
-        width: "100%",
-      }}
-    >
-      {/* Chrome bar */}
-      <div
-        style={{
-          background: "#F1F5F9",
-          padding: "10px 16px",
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-        }}
-      >
-        {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-          <span
-            key={c}
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: "50%",
-              background: c,
-              display: "inline-block",
-            }}
-          />
-        ))}
-        <div
-          style={{
-            flex: 1,
-            background: C.white,
-            borderRadius: 6,
-            height: 22,
-            margin: "0 12px",
-            display: "flex",
-            alignItems: "center",
-            paddingLeft: 10,
-          }}
-        >
-          <span style={{ fontSize: 11, color: C.muted }}>
-            gerboai.com/invoices/INV-2024
-          </span>
-        </div>
-      </div>
-
-      {/* Invoice header */}
-      <div
-        style={{
-          padding: "20px 24px 16px",
-          borderBottom: `2px solid ${C.blue}`,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 6,
-              }}
-            >
-              <span style={{ fontSize: 20 }}>🛡️</span>
-              <span
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 900,
-                  fontSize: 18,
-                  color: C.ink,
-                }}
-              >
-                GerboAI
-              </span>
-            </div>
-            <p style={{ fontSize: 12, color: C.muted, margin: 0 }}>
-              Apex Security Solutions
-            </p>
-            <p style={{ fontSize: 11, color: C.muted, margin: 0 }}>
-              Pretoria, South Africa
-            </p>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <div
-              style={{
-                background: "#DCFCE7",
-                color: "#16A34A",
-                fontSize: 11,
-                fontWeight: 700,
-                padding: "3px 10px",
-                borderRadius: 99,
-                marginBottom: 6,
-              }}
-            >
-              PAID
-            </div>
-            <p
-              style={{
-                fontFamily: "'Barlow Condensed', sans-serif",
-                fontWeight: 800,
-                fontSize: 20,
-                color: C.ink,
-                margin: 0,
-              }}
-            >
-              INV-0117
-            </p>
-            <p style={{ fontSize: 11, color: C.muted, margin: 0 }}>
-              Issued 28 Mar 2025
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Line items */}
-      <div style={{ padding: "0 24px" }}>
-        <table
-          style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}
-        >
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${C.border}` }}>
-              {["Description", "Qty", "Unit Price", "Total"].map((h) => (
-                <th
-                  key={h}
-                  style={{
-                    padding: "10px 0 8px",
-                    color: C.muted,
-                    fontWeight: 600,
-                    textAlign: h === "Description" ? "left" : "right",
-                    fontSize: 11,
-                  }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              {
-                desc: "Armed Response — Monthly Retainer",
-                qty: 1,
-                unit: "R2 800.00",
-                total: "R2 800.00",
-              },
-              {
-                desc: "Grade C Officer (Night Shift, 30 days)",
-                qty: 1,
-                unit: "R7 200.00",
-                total: "R7 200.00",
-              },
-              {
-                desc: "CCTV Monitoring — Remote 24/7",
-                qty: 1,
-                unit: "R1 500.00",
-                total: "R1 500.00",
-              },
-              {
-                desc: "Patrol Vehicle — Weekly Site Visit",
-                qty: 4,
-                unit: "R350.00",
-                total: "R1 400.00",
-              },
-            ].map((r, i) => (
-              <tr key={i} style={{ borderBottom: `1px solid ${C.border}` }}>
-                <td style={{ padding: "9px 0", color: C.text }}>{r.desc}</td>
-                <td style={{ padding: "9px 0", textAlign: "right", color: C.muted }}>
-                  {r.qty}
-                </td>
-                <td style={{ padding: "9px 0", textAlign: "right", color: C.muted }}>
-                  {r.unit}
-                </td>
-                <td style={{ padding: "9px 0", textAlign: "right", fontWeight: 600, color: C.ink }}>
-                  {r.total}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Totals */}
-      <div
-        style={{
-          padding: "12px 24px 20px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
-          gap: 4,
-        }}
-      >
-        {[
-          ["Subtotal", "R12 900.00"],
-          ["VAT (15%)", "R1 935.00"],
-        ].map(([l, v]) => (
-          <div key={l} style={{ display: "flex", gap: 32, fontSize: 12 }}>
-            <span style={{ color: C.muted }}>{l}</span>
-            <span style={{ color: C.text, minWidth: 80, textAlign: "right" }}>
-              {v}
-            </span>
-          </div>
-        ))}
-        <div
-          style={{
-            display: "flex",
-            gap: 32,
-            background: C.ink,
-            borderRadius: 8,
-            padding: "6px 14px",
-            marginTop: 6,
-          }}
-        >
-          <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: 600 }}>
-            Total Due
-          </span>
-          <span style={{ color: C.white, fontWeight: 800, fontSize: 15, minWidth: 80, textAlign: "right" }}>
-            R14 835.00
-          </span>
-        </div>
-      </div>
+      ))}
+      {onAdd && (
+        <button className="sg-plus" onClick={onAdd} aria-label="Add">
+          +
+        </button>
+      )}
     </div>
   );
 }
-// ─── Pricing ──────────────────────────────────────────────────────────────────
-function Pricing({ config, onRegister }) {
+
+/* Art for the steel card: shield, camera, vehicle + officer */
+function ArtSecurity() {
+  const item = (emoji, left, top, size) => (
+    <span style={{ position: "absolute", left, top, fontSize: size }}>
+      {emoji}
+    </span>
+  );
   return (
-    <section id="pricing" style={{ background: config.lightBg }} className="py-16 sm:py-24">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: config.accent }}>
-            Pricing
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">Simple, honest pricing</h2>
-          <p className="text-gray-500 mt-3 text-sm sm:text-base">
-            Start free. Upgrade when you're ready. No hidden fees.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {config.pricing.map((plan) => (
-            <div
-              key={plan.name}
-              className={`relative rounded-2xl p-6 flex flex-col ${
-                plan.highlight
-                  ? "shadow-xl text-white"
-                  : "bg-white border border-gray-200"
-              }`}
-              style={plan.highlight ? { background: config.color } : {}}
-            >
-              {plan.highlight && (
-                <div
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-4 py-1 rounded-full text-white"
-                  style={{ background: config.accent }}
-                >
-                  Most Popular
-                </div>
-              )}
-
-              <div className="mb-4">
-                <p className={`font-bold text-sm mb-0.5 ${plan.highlight ? "text-white/70" : "text-gray-500"}`}>
-                  {plan.name}
-                </p>
-                <div className="flex items-baseline gap-1">
-                  <span className={`text-3xl font-extrabold ${plan.highlight ? "text-white" : "text-gray-900"}`}>
-                    {plan.price}
-                  </span>
-                  <span className={`text-sm ${plan.highlight ? "text-white/50" : "text-gray-400"}`}>
-                    {plan.period}
-                  </span>
-                </div>
-                <p className={`text-xs mt-1 ${plan.highlight ? "text-white/50" : "text-gray-400"}`}>
-                  {plan.desc}
-                </p>
-              </div>
-
-              <ul className="space-y-2.5 flex-1 mb-6">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-xs">
-                    <svg
-                      className="w-4 h-4 flex-shrink-0 mt-0.5"
-                      style={{ color: config.accent }}
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                    <span className={plan.highlight ? "text-white/80" : "text-gray-600"}>{f}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                onClick={onRegister}
-                className="w-full py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90"
-                style={
-                  plan.highlight
-                    ? { background: config.accent, color: "#fff" }
-                    : { background: config.lightBg, color: config.accentDark }
-                }
-              >
-                {plan.cta}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="sg-art" aria-hidden="true">
+      {item("🛡️", 0, 40, 50)}
+      {item("👮🏽", 72, 16, 64)}
+      {item("🚓", 150, 48, 52)}
+      {item("📹", 188, 8, 30)}
+    </div>
   );
 }
 
-// ─── Testimonials ─────────────────────────────────────────────────────────────
-function Testimonials({ config }) {
+/* Art for the light card: phone with contract invoice */
+function ArtPhone() {
   return (
-    <section id="testimonials" className="py-16 sm:py-24 bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: config.accent }}>
-            Testimonials
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">
-            Trusted by {config.label.toLowerCase()} businesses across SA
-          </h2>
+    <div className="sg-art" aria-hidden="true" style={{ width: 200 }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 40,
+          top: -6,
+          width: 92,
+          height: 150,
+          borderRadius: 14,
+          background: P.accent,
+          padding: "12px 10px",
+          color: "#fff",
+          boxShadow: "0 12px 24px rgba(31,51,77,.35)",
+          boxSizing: "border-box",
+        }}
+      >
+        <div style={{ fontSize: 8, opacity: 0.9 }}>INV-0117 · Guarding</div>
+        <div style={{ fontSize: 17, fontWeight: 600, margin: "6px 0 4px" }}>
+          R14 835
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {config.testimonials.map((t) => (
-            <div key={t.name} className="p-6 rounded-2xl border border-gray-100 flex flex-col gap-4">
-              {/* Stars */}
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} className="w-4 h-4" style={{ color: config.accent }} fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-
-              <p className="text-gray-600 text-sm leading-relaxed flex-1">"{t.quote}"</p>
-
-              <div className="flex items-center gap-3 pt-2 border-t border-gray-100">
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-                  style={{ background: config.accent }}
-                >
-                  {t.avatar}
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-gray-800">{t.name}</p>
-                  <p className="text-xs text-gray-400">{t.role}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── FAQ ─────────────────────────────────────────────────────────────────────
-function FAQ({ config }) {
-  const [open, setOpen] = useState(null);
-
-  return (
-    <section id="faq" style={{ background: config.lightBg }} className="py-16 sm:py-24">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: config.accent }}>
-            FAQ
-          </p>
-          <h2 className="text-xl sm:text-4xl font-extrabold text-gray-900">Common questions</h2>
-        </div>
-
-        <div className="space-y-3">
-          {config.faqs.map((faq, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <button
-                className="w-full flex items-center justify-between px-5 py-4 text-left"
-                onClick={() => setOpen(open === i ? null : i)}
-              >
-                <span className="text-sm font-semibold text-gray-800 pr-4">{faq.q}</span>
-                <svg
-                  className="w-4 h-4 flex-shrink-0 transition-transform"
-                  style={{
-                    color: config.accent,
-                    transform: open === i ? "rotate(180deg)" : "rotate(0deg)",
-                  }}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {open === i && (
-                <div className="px-5 pb-4 text-sm text-gray-500 leading-relaxed border-t border-gray-100 pt-3">
-                  {faq.a}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── CTA Banner ───────────────────────────────────────────────────────────────
-function CTABanner({ config, onRegister }) {
-  return (
-    <section className="py-16 sm:py-20" style={{ background: config.color }}>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-        <span className="text-4xl">{config.icon}</span>
-        <h2 className="text-xl sm:text-4xl font-extrabold text-white mt-4 mb-4">
-          Ready to get paid faster?
-        </h2>
-        <p className="text-white/50 mb-8 text-sm sm:text-base">
-          Join hundreds of {config.label.toLowerCase()} businesses already using GerboAI.
-        </p>
-        <button
-          onClick={onRegister}
-          className="px-10 py-4 rounded-xl font-bold text-white text-base shadow-lg transition-transform hover:scale-105"
-          style={{ background: config.accent }}
+        <div
+          style={{
+            display: "inline-block",
+            fontSize: 8,
+            fontWeight: 700,
+            background: "#dcfce7",
+            color: "#16a34a",
+            padding: "2px 7px",
+            borderRadius: 99,
+          }}
         >
-          {config.cta}
-        </button>
+          PAID
+        </div>
+        <div style={{ marginTop: 14, display: "grid", gap: 5 }}>
+          {[80, 64, 72].map((w) => (
+            <span
+              key={w}
+              style={{
+                height: 5,
+                width: `${w}%`,
+                background: "rgba(255,255,255,.4)",
+                borderRadius: 3,
+              }}
+            />
+          ))}
+        </div>
       </div>
-    </section>
+      <span style={{ position: "absolute", left: 120, top: 40, fontSize: 64 }}>
+        🙋🏾‍♀️
+      </span>
+    </div>
   );
 }
 
-// ─── Footer ───────────────────────────────────────────────────────────────────
-function Footer({ config, onLogin, onRegister }) {
-  return (
-    <footer className="border-t border-gray-100 py-10 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{config.icon}</span>
-            <div>
-              <p className="font-bold text-gray-800 text-sm">GerboAI {config.label}</p>
-              <p className="text-xs text-gray-400">Professional invoicing for SA businesses</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-6 text-xs text-gray-400">
-            <button onClick={() => scrollTo("features")} className="hover:text-gray-600 transition-colors">Features</button>
-            <button onClick={() => scrollTo("pricing")} className="hover:text-gray-600 transition-colors">Pricing</button>
-            <button onClick={() => scrollTo("faq")} className="hover:text-gray-600 transition-colors">FAQ</button>
-            <button onClick={onLogin} className="hover:text-gray-600 transition-colors">Sign In</button>
-            <button
-              onClick={onRegister}
-              className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold"
-              style={{ background: config.accent }}
-            >
-              Sign Up
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-300">
-          <p>© {new Date().getFullYear()} GerboAI. All rights reserved.</p>
-          <p>Made in South Africa 🇿🇦</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-// ─── Main page ────────────────────────────────────────────────────────────────
+/* ─── Page ───────────────────────────────────────────────────────────────── */
 export default function SubdomainLandingPage() {
   const navigate = useNavigate();
   const { subdomain } = useSubdomain();
   const config = getIndustryConfig(subdomain);
 
+  const features = config.features || [];
+  const pricing = config.pricing || [];
+  const faqs = config.faqs || [];
+  const testimonials = config.testimonials || [];
+  const feedback = testimonials[0];
+
   const goLogin = () => navigate("/login");
   const goRegister = () => {
-  localStorage.setItem("pendingDashboardId", "security"); // use the real id
-  navigate("/register?industry=security");
-};
+    localStorage.setItem("pendingDashboardId", "security");
+    navigate("/register?industry=security");
+  };
+
+  const nav = [
+    {
+      title: "General",
+      items: [
+        { icon: "▦", label: "Dashboard", active: true, onClick: goRegister },
+        { icon: "🧾", label: "Contract invoices", onClick: goRegister },
+        { icon: "🚓", label: "Call-outs", onClick: goRegister },
+      ],
+    },
+    {
+      title: "Explore",
+      items: [
+        {
+          icon: "✨",
+          label: "Features",
+          onClick: () => scrollToId("features"),
+        },
+        { icon: "💳", label: "Pricing", onClick: () => scrollToId("pricing") },
+        ...(testimonials.length
+          ? [
+              {
+                icon: "💬",
+                label: "Testimonials",
+                onClick: () => scrollToId("testimonials"),
+              },
+            ]
+          : []),
+        { icon: "❓", label: "FAQ", onClick: () => scrollToId("faq") },
+      ],
+    },
+    {
+      title: "Professional",
+      items: [{ icon: "👤", label: "Sign in", onClick: goLogin }],
+    },
+  ];
+
+  const recent = [
+    { name: "Monthly guarding contract", meta: "INV-0117 · R14 835.00" },
+    { name: "Armed response retainer", meta: "INV-0116 · R3 220.00" },
+  ];
+
+  const title =
+    "Invoicing Software for Security & Guarding Companies | GerboAI";
+  const description =
+    "Create contract invoices and bill call-outs. Built for African security and guarding companies. Free plan available.";
+  const url = "https://security.gerboai.com/";
 
   return (
-    <div className="min-h-screen font-sans">
-      <Navbar config={config} onLogin={goLogin} onRegister={goRegister} />
-      <Hero config={config} onRegister={goRegister} />
-      <Features config={config} />
-      <Pricing config={config} onRegister={goRegister} />
-      <Testimonials config={config} />
-      <FAQ config={config} />
-      <CTABanner config={config} onRegister={goRegister} />
-      <Footer config={config} onLogin={goLogin} onRegister={goRegister} />
-    </div>
+    <>
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:site_name" content="GerboAI" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={`${url}og-image.jpg`} />
+        <meta property="og:locale" content="en_ZA" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={`${url}og-image.jpg`} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "GerboAI for Security",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            url,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "ZAR" },
+          })}
+        </script>
+      </Helmet>
+
+      <style>{css}</style>
+
+      <main className="sg-page">
+        <div className="sg-frame">
+          {/* ── Sidebar ── */}
+          <aside className="sg-side">
+            <img
+              src={logotop}
+              alt="GerboAI"
+              style={{ width: 130, maxWidth: "100%" }}
+            />
+
+            {nav.map((g) => (
+              <div key={g.title}>
+                <p className="sg-group">{g.title}</p>
+                {g.items.map((it) => (
+                  <button
+                    key={it.label}
+                    className={`sg-nav${it.active ? " active" : ""}`}
+                    onClick={it.onClick}
+                  >
+                    <span className="ico">{it.icon}</span>
+                    {it.label}
+                  </button>
+                ))}
+              </div>
+            ))}
+
+            <div className="sg-contact">
+              <div style={{ fontSize: 34, lineHeight: 1 }}>👮🏽</div>
+              <button
+                onClick={goRegister}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: P.accent,
+                  font: "600 10px 'Poppins',sans-serif",
+                  cursor: "pointer",
+                  marginTop: 8,
+                }}
+              >
+                Talk to sales ›
+              </button>
+            </div>
+          </aside>
+
+          {/* ── Main ── */}
+          <section className="sg-main" aria-label="Welcome to GerboAI">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                marginBottom: 14,
+              }}
+            >
+              <div>
+                <p style={{ fontSize: 8, color: P.muted, margin: "0 0 2px" }}>
+                  SECURITY DASHBOARD
+                </p>
+                <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>
+                  Dashboard
+                </h1>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ fontSize: 8, color: P.muted, margin: "0 0 4px" }}>
+                  QUICK ACTIONS
+                </p>
+                <div
+                  style={{ display: "flex", gap: 10, fontSize: 13 }}
+                  aria-hidden="true"
+                >
+                  <span>＋</span>
+                  <span>🧾</span>
+                  <span>🛡️</span>
+                  <span>💳</span>
+                  <span>📊</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 1: steel */}
+            <div
+              className="sg-card"
+              style={{ background: P.accent, color: P.white }}
+            >
+              <div>
+                <h2>
+                  Welcome to
+                  <br />
+                  GerboAI for security
+                </h2>
+                <p>
+                  Invoice your contracts, track call-outs and get paid faster.
+                  Built for African security and guarding companies.
+                </p>
+                <button className="sg-btn white" onClick={goRegister}>
+                  Start free, no card needed
+                </button>
+              </div>
+              <ArtSecurity />
+            </div>
+
+            {/* Card 2: light */}
+            <div className="sg-card" style={{ background: P.accentLight }}>
+              <div>
+                <h2>
+                  Invoice a contract
+                  <br />
+                  in under 60 seconds
+                </h2>
+                <p style={{ color: P.text }}>
+                  Add guarding shifts, monitoring and patrol visits on one
+                  VAT-compliant invoice.
+                </p>
+                <button className="sg-btn accent" onClick={goRegister}>
+                  Create an invoice
+                </button>
+              </div>
+              <ArtPhone />
+            </div>
+
+            {/* Features */}
+            <div className="sg-section" id="features">
+              <h2>Everything your security company needs</h2>
+              <div className="sg-grid">
+                {features.map((f) => (
+                  <div className="sg-tile" key={f.title}>
+                    <span style={{ fontSize: 20, marginBottom: 8 }}>
+                      {f.icon}
+                    </span>
+                    <h3>{f.title}</h3>
+                    <p>{f.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Pricing */}
+            <div className="sg-section" id="pricing">
+              <h2>Simple, honest pricing</h2>
+              <div className="sg-grid">
+                {pricing.map((plan) => (
+                  <div
+                    className="sg-tile"
+                    key={plan.name}
+                    style={
+                      plan.highlight
+                        ? { background: P.accentLight, borderColor: P.accent }
+                        : undefined
+                    }
+                  >
+                    <h3>{plan.name}</h3>
+                    <div style={{ fontSize: 22, fontWeight: 600 }}>
+                      {plan.price}
+                      <span style={{ fontSize: 10, color: P.muted }}>
+                        {" "}
+                        {plan.period}
+                      </span>
+                    </div>
+                    <p>{plan.desc}</p>
+                    <ul>
+                      {plan.features.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                    <button
+                      className={`sg-btn ${plan.highlight ? "accent" : "soft"}`}
+                      onClick={goRegister}
+                    >
+                      {plan.cta}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <img
+                src={google}
+                alt="Get it on Google Play"
+                style={{ height: 34, marginTop: 14 }}
+              />
+            </div>
+
+            {/* Testimonials */}
+            {testimonials.length > 0 && (
+              <div className="sg-section" id="testimonials">
+                <h2>What security companies say</h2>
+                <div className="sg-grid">
+                  {testimonials.map((t) => (
+                    <div className="sg-tile" key={t.name}>
+                      <p style={{ flex: 1 }}>"{t.quote}"</p>
+                      <h3 style={{ marginTop: 10 }}>{t.name}</h3>
+                      <p>{t.role}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* FAQ */}
+            <div className="sg-section" id="faq">
+              <h2>Common questions</h2>
+              {faqs.map((f) => (
+                <details className="sg-faq" key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+
+            <p
+              style={{
+                fontSize: 9,
+                color: P.muted,
+                textAlign: "center",
+                paddingBottom: 14,
+              }}
+            >
+              © {new Date().getFullYear()} GerboAI. All rights reserved. Proudly
+              African.
+            </p>
+          </section>
+
+          {/* ── Right panel ── */}
+          <aside className="sg-right">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gridColumn: "1 / -1",
+              }}
+            >
+              <button
+                onClick={goLogin}
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  font: "500 11px 'Poppins',sans-serif",
+                  color: P.text,
+                }}
+              >
+                Sign in
+              </button>
+            </div>
+
+            <div>
+              <p className="sg-label">YOUR CLIENTS</p>
+              <Avatars initials={["TM", "AK", "SN", "JP", "LD", "RB"]} />
+
+              <p className="sg-label">ADD QUICK INVOICE</p>
+              <div className="sg-input">
+                <input placeholder="Client name" aria-label="Client name" />
+                <button
+                  onClick={goRegister}
+                  aria-label="Create invoice"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: P.accent,
+                    cursor: "pointer",
+                    fontSize: 14,
+                  }}
+                >
+                  ➤
+                </button>
+              </div>
+
+              {feedback && (
+                <>
+                  <p className="sg-label">CLIENT FEEDBACK</p>
+                  <p
+                    style={{
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      lineHeight: 1.35,
+                      margin: 0,
+                    }}
+                  >
+                    "{feedback.quote}"
+                    <span
+                      style={{
+                        display: "block",
+                        fontSize: 9,
+                        fontWeight: 400,
+                        color: P.muted,
+                        marginTop: 4,
+                      }}
+                    >
+                      {feedback.name}, {feedback.role}
+                    </span>
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div>
+              <p className="sg-label">OPERATIONS TEAM</p>
+              <Avatars initials={["MK", "DS", "NV", "CJ"]} onAdd={goRegister} />
+
+              <button
+                className="sg-btn soft"
+                style={{ marginTop: 16 }}
+                onClick={goRegister}
+              >
+                + Add new invoice
+              </button>
+
+              <p
+                style={{ fontSize: 13, fontWeight: 600, margin: "22px 0 10px" }}
+              >
+                Sample invoices
+              </p>
+              <div
+                style={{
+                  display: "grid",
+                  gap: 10,
+                  gridTemplateColumns: "minmax(0,1fr)",
+                }}
+              >
+                {recent.map((r) => (
+                  <div className="sg-row" key={r.meta}>
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: P.accent,
+                        display: "grid",
+                        placeItems: "center",
+                        fontSize: 12,
+                      }}
+                    >
+                      🛡️
+                    </span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 600,
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {r.name}
+                      </div>
+                      <div style={{ fontSize: 8.5, color: P.muted }}>
+                        {r.meta}
+                      </div>
+                    </div>
+                    <button
+                      className="sg-btn accent"
+                      style={{ padding: "6px 10px", fontSize: 9 }}
+                      onClick={goRegister}
+                    >
+                      View
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </>
   );
 }
