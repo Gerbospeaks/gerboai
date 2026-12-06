@@ -1,1623 +1,681 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Helmet from "react-helmet";
 import { useSubdomain } from "../../hooks/useSubdomain";
 import { getIndustryConfig } from "../../config/industryConfig";
-import logo from "../../assets/img/landscaping-logo.png";
 import logotop from "../../assets/img/landscaping-logo-top.png";
-import { HC, heroFontStyle } from "../../styles/landingTokens";
-import google from "../../assets/google-play.png";
-import Helmet from "react-helmet";
-// ─── Google Fonts ─────────────────────────────────────────────────────────────
-const fontStyle = `
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap');
+
+/* ─── Tokens (taken from the reference dashboard) ───────────────────────── */
+const P = {
+  purple: "#7B52F0",
+  purpleDark: "#5B34D6",
+  lilac: "#EEE7FF",
+  lilacSoft: "#F6F2FF",
+  page: "#D9DEE8",
+  line: "#EDEAF3",
+  text: "#14111F",
+  muted: "#7A7690",
+  white: "#FFFFFF",
+};
+
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+  .gl * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  .gl button { font-family: 'Poppins', sans-serif; }
+  .gl button:focus-visible, .gl input:focus-visible {
+    outline: 2px solid ${P.purple}; outline-offset: 2px;
+  }
+
+  .gl-page { min-height: 100vh; background: ${P.page}; padding: 40px 24px; }
+  .gl-window {
+    max-width: 1180px; margin: 0 auto; background: ${P.white};
+    border-radius: 28px; overflow: hidden;
+    display: grid; grid-template-columns: 220px minmax(0, 1fr) 290px;
+    box-shadow: 0 24px 60px rgba(30, 27, 60, .12);
+  }
+
+  /* sidebar */
+  .gl-side { padding: 28px 20px; border-right: 1px solid ${P.line}; display: flex; flex-direction: column; }
+  .gl-group { margin: 22px 0 0; padding: 0 0 14px; border-bottom: 1px solid ${P.line}; }
+  .gl-group:last-of-type { border-bottom: none; }
+  .gl-group h4 { margin: 0 0 8px 8px; font-size: 11px; font-weight: 500; color: ${P.muted}; }
+  .gl-nav {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    background: none; border: none; border-radius: 10px; cursor: pointer;
+    padding: 9px 8px; font-size: 12.5px; font-weight: 500; color: ${P.text}; text-align: left;
+    transition: background .15s;
+  }
+  .gl-nav:hover { background: ${P.lilacSoft}; }
+  .gl-nav.on { background: ${P.lilac}; color: ${P.purpleDark}; }
+  .gl-ico {
+    width: 26px; height: 26px; border-radius: 8px; background: ${P.lilacSoft};
+    display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
+  }
+  .gl-promo {
+    margin-top: auto; border-radius: 16px; background: ${P.white};
+    box-shadow: 0 8px 24px rgba(30, 27, 60, .12); padding: 16px 14px; text-align: center;
+  }
+  .gl-promo p { margin: 8px 0 10px; font-size: 11.5px; line-height: 1.5; color: ${P.muted}; }
+  .gl-promo button {
+    background: none; border: none; color: ${P.purple}; font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+
+  /* main */
+  .gl-main { padding: 22px 28px 28px; background: #FBFAFE; min-width: 0; }
+  .gl-search {
+    display: flex; align-items: center; gap: 10px; color: ${P.muted}; font-size: 12px;
+    padding-bottom: 16px; margin-bottom: 14px;
+  }
+  .gl-search input {
+    border: none; background: none; font-size: 12px; color: ${P.text}; width: 100%; outline-offset: 4px;
+  }
+  .gl-crumb { font-size: 10px; font-weight: 600; color: ${P.text}; margin: 0; }
+  .gl-title { font-size: 26px; font-weight: 600; margin: 2px 0 18px; color: ${P.text}; }
+
+  .gl-card { border-radius: 14px; padding: 30px 32px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(30, 27, 60, .10); position: relative; overflow: hidden; }
+  .gl-hero { background: ${P.purple}; color: #fff; display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; min-height: 250px; }
+  .gl-hero h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.25; margin: 0 0 14px; }
+  .gl-hero p { font-size: 12.5px; line-height: 1.65; margin: 0 0 22px; color: rgba(255,255,255,.88); max-width: 360px; }
+  .gl-btn-white {
+    background: #fff; color: ${P.text}; border: none; border-radius: 8px; padding: 11px 22px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    transition: transform .15s;
+  }
+  .gl-btn-white:hover { transform: translateY(-1px); }
+  .gl-btn-purple {
+    background: ${P.purple}; color: #fff; border: none; border-radius: 8px; padding: 11px 22px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s;
+  }
+  .gl-btn-purple:hover { background: ${P.purpleDark}; }
+
+  /* hero art */
+  .gl-art { position: relative; height: 210px; }
+  .gl-tree { position: absolute; border-radius: 50%; background: linear-gradient(160deg, #A98BFF, #7A52EA); }
+  .gl-float {
+    position: absolute; background: #fff; color: ${P.text}; border-radius: 14px; padding: 12px 14px;
+    box-shadow: 0 14px 30px rgba(20, 10, 60, .28); font-size: 11px; line-height: 1.5;
+  }
+  .gl-float b { display: block; font-size: 13px; font-weight: 600; }
+  .gl-pill { display: inline-block; background: #E4F7EC; color: #1E8F55; border-radius: 99px; padding: 2px 9px; font-size: 10px; font-weight: 600; margin-top: 4px; }
+
+  /* steps */
+  .gl-steps { background: ${P.lilac}; display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: center; }
+  .gl-steps h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; line-height: 1.25; margin: 0 0 16px; }
+  .gl-step { display: flex; gap: 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.55; color: #3F3A57; }
+  .gl-step span.n {
+    width: 24px; height: 24px; border-radius: 50%; background: ${P.purple}; color: #fff;
+    display: grid; place-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 1px;
+  }
+  .gl-step strong { color: ${P.text}; font-weight: 600; }
+  .gl-phone {
+    width: 170px; margin: 0 auto; background: ${P.purple}; border-radius: 22px; padding: 18px 16px 16px;
+    color: #fff; text-align: center; box-shadow: 0 18px 36px rgba(91, 52, 214, .35);
+  }
+  .gl-phone small { font-size: 10px; opacity: .8; }
+  .gl-phone .amt { font-size: 28px; font-weight: 600; margin: 4px 0 10px; }
+  .gl-phone .row { background: rgba(255,255,255,.16); border-radius: 10px; padding: 7px 10px; font-size: 10.5px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+
+  /* features + faq */
+  .gl-feat { background: #fff; border: 1px solid ${P.line}; }
+  .gl-feat h2 { font-size: 22px; font-weight: 600; margin: 0 0 18px; }
+  .gl-feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+  .gl-feat-item { display: flex; gap: 12px; }
+  .gl-feat-item h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .gl-feat-item p { margin: 0; font-size: 12px; line-height: 1.55; color: ${P.muted}; }
+  .gl-faq { margin-top: 22px; border-top: 1px solid ${P.line}; padding-top: 6px; }
+  .gl-faq button {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: none; border: none; padding: 12px 0; font-size: 13px; font-weight: 500; color: ${P.text};
+    text-align: left; cursor: pointer; border-bottom: 1px solid ${P.line};
+  }
+  .gl-faq p { margin: 0; padding: 10px 0 12px; font-size: 12px; line-height: 1.65; color: ${P.muted}; border-bottom: 1px solid ${P.line}; }
+
+  /* right rail */
+  .gl-rail { padding: 22px 22px 26px; border-left: 1px solid ${P.line}; min-width: 0; }
+  .gl-rail-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .gl-ghost {
+    background: none; border: 1px solid ${P.line}; border-radius: 8px; padding: 7px 14px;
+    font-size: 11.5px; font-weight: 500; color: ${P.text}; cursor: pointer;
+  }
+  .gl-ghost:hover { border-color: ${P.purple}; color: ${P.purple}; }
+  .gl-label { font-size: 9.5px; font-weight: 600; color: ${P.muted}; margin: 18px 0 8px; }
+  .gl-avatars { display: flex; }
+  .gl-av {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px;
+    display: grid; place-items: center; font-size: 9px; font-weight: 600; color: #fff;
+  }
+  .gl-av:first-child { margin-left: 0; }
+  .gl-task { display: flex; align-items: center; border: 1px solid ${P.line}; border-radius: 10px; padding: 4px 4px 4px 12px; background: #fff; }
+  .gl-task input { flex: 1; min-width: 0; border: none; background: none; font-size: 12px; padding: 8px 0; color: ${P.text}; outline-offset: 4px; }
+  .gl-task button { background: none; border: none; cursor: pointer; color: ${P.purple}; font-size: 16px; padding: 6px 10px; }
+  .gl-quote { display: flex; align-items: center; gap: 12px; margin-top: 4px; min-height: 120px; }
+  .gl-quote q { font-size: 13.5px; font-weight: 600; line-height: 1.4; quotes: none; display: block; }
+  .gl-quote small { display: block; margin-top: 8px; font-size: 10.5px; color: ${P.muted}; font-weight: 400; }
+  .gl-quote-badge { width: 54px; height: 54px; border-radius: 50%; background: ${P.lilac}; display: grid; place-items: center; font-weight: 600; color: ${P.purpleDark}; font-size: 15px; flex-shrink: 0; }
+  .gl-dots { display: flex; gap: 6px; justify-content: center; margin: 4px 0 0; }
+  .gl-dots button { width: 7px; height: 7px; border-radius: 50%; border: none; background: #CFC8E6; padding: 0; cursor: pointer; }
+  .gl-dots button.on { background: ${P.purple}; }
+  .gl-add {
+    width: 100%; border: none; border-radius: 10px; background: ${P.lilac}; color: ${P.purpleDark};
+    font-size: 12px; font-weight: 600; padding: 12px; cursor: pointer; margin-top: 16px;
+  }
+  .gl-add:hover { background: #E3D8FF; }
+  .gl-plan {
+    display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 6px 18px rgba(30, 27, 60, .10); margin-bottom: 10px;
+  }
+  .gl-plan.hot { box-shadow: 0 0 0 1.5px ${P.purple}, 0 6px 18px rgba(123, 82, 240, .18); }
+  .gl-plan-ico { width: 32px; height: 32px; border-radius: 50%; background: ${P.lilac}; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+  .gl-plan b { display: block; font-size: 11.5px; font-weight: 600; }
+  .gl-plan small { font-size: 10px; color: ${P.muted}; }
+  .gl-plan button { margin-left: auto; background: ${P.purple}; color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
+
+  .gl-foot { max-width: 1180px; margin: 16px auto 0; text-align: center; font-size: 11.5px; color: #6C7385; }
+
+  @media (max-width: 1060px) {
+    .gl-window { grid-template-columns: 200px minmax(0, 1fr); }
+    .gl-rail { grid-column: 1 / -1; border-left: none; border-top: 1px solid ${P.line}; }
+  }
+  @media (max-width: 760px) {
+    .gl-page { padding: 14px; }
+    .gl-window { grid-template-columns: 1fr; border-radius: 22px; }
+    .gl-side { border-right: none; border-bottom: 1px solid ${P.line}; padding: 18px 16px; }
+    .gl-groups, .gl-promo { display: none; }
+    .gl-main { padding: 18px 16px 22px; }
+    .gl-hero, .gl-steps { grid-template-columns: 1fr; padding: 24px 22px; }
+    .gl-art { height: 190px; }
+    .gl-feat-grid { grid-template-columns: 1fr; }
+    .gl-rail { padding: 20px 16px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gl * { transition: none !important; }
+  }
 `;
 
-// ─── Design Tokens ────────────────────────────────────────────────────────────
-// Base palette — accent values are overridden per config
-const base = {
-  ink: "#111318",
-  ink2: "#1C2028",
-  surface: "#F6F2EE",
-  white: "#FFFFFF",
-  border: "#E4D8CC",
-  text: "#1E2027",
-  muted: "#8A7B6E",
-};
-const C = {
-  ink: "#085041", // deep teal (was deep navy)
-  ink2: "#0F6E56", // mid teal (was mid navy)
-  surface: "#F0FAF6", // cool light teal bg (was cool light blue)
-  white: "#FFFFFF",
-  green: "#1D9E75", // primary accent (was orange)
-  greenD: "#0F6E56", // darker accent
-  greenL: "#E1F5EE", // light tint
-  steel: "#64748B",
-  border: "#E2E8F0",
-  text: "#1E293B",
-  muted: "#64748B",
-};
-// Derive runtime tokens from config.accent (hex)
-function tokens(accent) {
-  return {
-    ...base,
-    accent,
-    accentD: shadeHex(accent, -30),
-    accentL: hexAlpha(accent, 0.15),
-    accentBorder: hexAlpha(accent, 0.3),
-  };
-}
+/* ─── Fallback content (used when the industry config leaves a field out) ─ */
+const FALLBACK_STEPS = [
+  {
+    title: "Quote the job",
+    desc: "Add the client, materials and crew time from site and send a quote in minutes.",
+  },
+  {
+    title: "Send the invoice",
+    desc: "Email it or share a PDF on WhatsApp. The client sees it immediately.",
+  },
+  {
+    title: "Get paid",
+    desc: "Clients pay by EFT or card. You get a notification when the money lands.",
+  },
+];
 
-// Tiny hex helpers — no deps
-function hexAlpha(hex, a) {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${a})`;
-}
+const AV_COLORS = [
+  "#7B52F0",
+  "#F0845C",
+  "#2FA37A",
+  "#E0527E",
+  "#3E8BE0",
+  "#C29A2B",
+];
 
-function shadeHex(hex, pct) {
-  const clamp = (v) => Math.max(0, Math.min(255, v));
-  const r = clamp(parseInt(hex.slice(1, 3), 16) + pct);
-  const g = clamp(parseInt(hex.slice(3, 5), 16) + pct);
-  const b = clamp(parseInt(hex.slice(5, 7), 16) + pct);
-  return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
-}
-
-// ─── Scroll helper ────────────────────────────────────────────────────────────
-const scrollTo = (id) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-// ─── Noise Texture ────────────────────────────────────────────────────────────
-function NoiseTile({ opacity = 0.04 }) {
+/* ─── Small helpers ─────────────────────────────────────────────────────── */
+function Avatar({ label, i }) {
   return (
-    <svg
-      style={{
-        position: "absolute",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-        pointerEvents: "none",
-        opacity,
-      }}
-      xmlns="http://www.w3.org/2000/svg"
+    <span
+      className="gl-av"
+      style={{ background: AV_COLORS[i % AV_COLORS.length] }}
     >
-      <filter id="noise">
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.72"
-          numOctaves="4"
-          stitchTiles="stitch"
-        />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#noise)" />
-    </svg>
+      {label}
+    </span>
   );
 }
 
-/* ─── Navbar (restyled to match light hero) ──────────────────────────────── */
-function Navbar({ onLogin, onRegister }) {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-
-  useEffect(() => {
-    const fn = () => { if (window.innerWidth > 768) setOpen(false); };
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const links = ["features", "pricing", "testimonials", "faq"];
-  const AMBER = "#C67C3A";
-  const AMBER_HOVER = "#A9652C";
-
-  const handleNavLink = (id) => {
-    scrollTo(id);
-    setOpen(false);
-  };
-
-  return (
-    <nav
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        background: HC.cream,
-        borderBottom: `1px solid ${HC.creamDark}`,
-        transition: "box-shadow .2s",
-        boxShadow: scrolled ? "0 4px 20px rgba(15,23,42,0.08)" : "none",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "0 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: 60,
-        }}
-      >
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              background: "transparent",
-              width: 160,
-              borderRadius: 8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <img src={logotop} alt="GerboAI" style={{ maxWidth: "100%" }} />
-          </div>
-        </div>
-
-        {/* Desktop links */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => scrollTo(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Desktop CTA */}
-        {!isMobile && (
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button
-              onClick={onLogin}
-              style={{
-                background: "none",
-                border: `1px solid ${HC.creamDark}`,
-                borderRadius: 8,
-                padding: "7px 18px",
-                color: HC.textMid,
-                fontSize: 13,
-                fontFamily: "'Lato', sans-serif",
-                fontWeight: 600,
-                cursor: "pointer",
-                transition: "border-color .15s, color .15s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = HC.navy;
-                e.currentTarget.style.color = HC.navy;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = HC.creamDark;
-                e.currentTarget.style.color = HC.textMid;
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={onRegister}
-              style={{
-                background: AMBER,
-                border: "none",
-                borderRadius: 8,
-                padding: "8px 20px",
-                color: HC.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Lato', sans-serif",
-                cursor: "pointer",
-                boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                transition: "background .15s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = AMBER_HOVER)}
-              onMouseLeave={(e) => (e.currentTarget.style.background = AMBER)}
-            >
-              Start Free →
-            </button>
-          </div>
-        )}
-
-        {/* Hamburger button (mobile only) */}
-        {isMobile && (
-          <button
-            onClick={() => setOpen(!open)}
-            style={{
-              background: "none",
-              border: `1px solid ${HC.creamDark}`,
-              borderRadius: 8,
-              padding: "8px 10px",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              gap: 5,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            aria-label="Toggle menu"
-          >
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{
-                  display: "block",
-                  width: 22,
-                  height: 2,
-                  background: HC.navy,
-                  borderRadius: 2,
-                  transition: "transform .2s, opacity .2s",
-                  transformOrigin: "center",
-                  transform:
-                    open && i === 0 ? "translateY(7px) rotate(45deg)"
-                    : open && i === 1 ? "scaleX(0)"
-                    : open && i === 2 ? "translateY(-7px) rotate(-45deg)"
-                    : "none",
-                  opacity: open && i === 1 ? 0 : 1,
-                }}
-              />
-            ))}
-          </button>
-        )}
-      </div>
-
-      {/* Mobile dropdown menu */}
-      {isMobile && (
-        <div
-          style={{
-            maxHeight: open ? 400 : 0,
-            overflow: "hidden",
-            transition: "max-height .3s ease",
-            background: HC.creamMid,
-            borderTop: open ? `1px solid ${HC.creamDark}` : "none",
-          }}
-        >
-          <div style={{ padding: "12px 24px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-            {links.map((s) => (
-              <button
-                key={s}
-                onClick={() => handleNavLink(s)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: HC.textMid,
-                  fontSize: 16,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
-                  padding: "12px 0",
-                  textAlign: "left",
-                  borderBottom: `1px solid ${HC.creamDark}`,
-                  transition: "color .2s",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = HC.navy)}
-                onMouseLeave={(e) => (e.target.style.color = HC.textMid)}
-              >
-                {s}
-              </button>
-            ))}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-              <button
-                onClick={() => { onLogin(); setOpen(false); }}
-                style={{
-                  background: "none",
-                  border: `1px solid ${HC.creamDark}`,
-                  borderRadius: 8,
-                  padding: "11px",
-                  color: HC.textMid,
-                  fontSize: 14,
-                  fontFamily: "'Lato', sans-serif",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Sign In
-              </button>
-              <button
-                onClick={() => { onRegister(); setOpen(false); }}
-                style={{
-                  background: AMBER,
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "12px",
-                  color: HC.white,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  fontFamily: "'Lato', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: "0 4px 12px rgba(198,124,58,0.35)",
-                }}
-              >
-                Start Free →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-}
-
-// ─── Hero (restyled to match construction-style framed hero) ─────────────────
-function Hero({ config, C, onRegister }) {
-  return (
-    <section
-      style={{
-        background: base.cream,
-        padding: "80px 24px 96px",
-        position: "relative",
-        overflow: "hidden",
-        minHeight: "92vh",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        fontFamily: "'Lato', sans-serif",
-      }}
-    >
-      <style>{heroFontStyle}</style>
-
-      {/* Ambient glow, tinted with accent */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(ellipse 70% 60% at 15% 30%, rgba(99,102,241,.08) 0%, transparent 60%), radial-gradient(ellipse 60% 70% at 90% 15%, ${hexAlpha(C.accent, 0.14)} 0%, transparent 55%)`,
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Framed "device" container */}
-      <div
-        style={{
-          maxWidth: 860,
-          margin: "0 auto",
-          position: "relative",
-          width: "100%",
-          textAlign: "center",
-          border: "1px solid rgba(15,23,42,0.08)",
-          borderRadius: 32,
-          padding: "60px 56px",
-          background: "rgba(255,255,255,0.6)",
-          backdropFilter: "blur(6px)",
-          boxShadow:
-            "0 1px 0 rgba(255,255,255,0.6) inset, 0 24px 60px rgba(15,23,42,0.10), 0 4px 16px rgba(15,23,42,0.06)",
-        }}
-      >
-        {/* Badge */}
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            background: hexAlpha(C.accent, 0.1),
-            border: `1px solid ${hexAlpha(C.accent, 0.28)}`,
-            borderRadius: 99,
-            padding: "5px 16px",
-            marginBottom: 24,
-          }}
-        >
-          <span style={{ fontSize: 14 }}>{config.icon}</span>
-          <span
-            style={{
-              color: C.accent,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-              fontFamily: "'Lato', sans-serif",
-            }}
-          >
-            Built for {config.label} Businesses
-          </span>
-        </div>
-
-        <h1
-          style={{
-            fontFamily: "'Playfair Display', serif",
-            fontWeight: 700,
-            fontSize: "clamp(2.4rem, 6vw, 4rem)",
-            lineHeight: 1.1,
-            color: base.navy,
-            margin: "0 0 22px",
-          }}
-        >
-          {config.headline}
-        </h1>
-
-        <p
-          style={{
-            color: base.textMid,
-            fontSize: 18,
-            lineHeight: 1.7,
-            margin: "0 auto 40px",
-            maxWidth: 560,
-            fontFamily: "'Lato', sans-serif",
-          }}
-        >
-          {config.subheadline}
-        </p>
-
-        <div
-          style={{
-            display: "flex",
-            gap: 12,
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <button
-            onClick={onRegister}
-            style={{
-              height: 52,
-              padding: "0 32px",
-              background: C.accent,
-              border: "none",
-              borderRadius: 4,
-              color: base.white,
-              fontSize: 14,
-              fontWeight: 700,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-              fontFamily: "'Lato', sans-serif",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              transition: "transform .15s, box-shadow .15s",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
-          >
-            {config.cta}
-          </button>
-          <button
-            onClick={() => scrollTo("features")}
-            style={{
-              height: 52,
-              padding: "0 28px",
-              background: "transparent",
-              border: `1.5px solid ${base.creamDark}`,
-              borderRadius: 4,
-              color: base.navy,
-              fontSize: 14,
-              fontWeight: 700,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-              fontFamily: "'Lato', sans-serif",
-              cursor: "pointer",
-              transition: "border-color .15s, background .15s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = base.navy;
-              e.currentTarget.style.background = base.creamMid;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = base.creamDark;
-              e.currentTarget.style.background = "transparent";
-            }}
-          >
-            See How It Works
-          </button>
-        </div>
-
-        {/* Trust row */}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 24,
-            marginTop: 32,
-            justifyContent: "center",
-          }}
-        >
-          {[
-            "No credit card required",
-            "Free plan available",
-            "Cancel anytime",
-            "African business",
-          ].map((t) => (
-            <span
-              key={t}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                color: base.textMuted,
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: "0.03em",
-                fontFamily: "'Lato', sans-serif",
-              }}
-            >
-              <span style={{ color: C.accent, fontSize: 10 }}>✦</span>
-              {t}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-// ─── Layer Divider ────────────────────────────────────────────────────────────
-function LayDivider({ C }) {
-  return (
-    <div
-      style={{
-        background: base.surface,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
-        padding: "20px 24px",
-      }}
-    >
-      <div
-        style={{
-          height: 1,
-          flex: 1,
-          background: `linear-gradient(to right, transparent, ${hexAlpha(C.accent, 0.3)})`,
-        }}
-      />
-      <span style={{ color: C.accent, fontSize: 14 }}>✦</span>
-      <div
-        style={{
-          height: 1,
-          flex: 1,
-          background: `linear-gradient(to left, transparent, ${hexAlpha(C.accent, 0.3)})`,
-        }}
-      />
-    </div>
-  );
-}
-
-// ─── Features ─────────────────────────────────────────────────────────────────
-function Features({ config, C }) {
-  return (
-    <section
-      id="features"
-      style={{ background: base.surface, padding: "80px 24px" }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.accent,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Features
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: base.ink,
-              margin: "0 0 12px",
-              letterSpacing: -0.5,
-            }}
-          >
-            Everything your {config.label.toLowerCase()} business needs
-          </h2>
-          <p
-            style={{
-              color: base.muted,
-              fontSize: 15,
-              maxWidth: 520,
-              margin: "0 auto",
-              fontFamily: "'Barlow', sans-serif",
-            }}
-          >
-            No bloat. No irrelevant features. Just what your business actually
-            uses every day.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: 18,
-          }}
-        >
-          {config.features.map((f, i) => (
-            <div
-              key={i}
-              style={{
-                background: base.white,
-                borderRadius: 14,
-                padding: "24px 22px",
-                border: `1px solid ${hexAlpha(C.accent, 0.15)}`,
-                transition: "box-shadow .2s, transform .2s, border-color .2s",
-                cursor: "default",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow = `0 8px 32px ${hexAlpha(C.accent, 0.12)}`;
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.borderColor = hexAlpha(C.accent, 0.45);
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow = "none";
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = hexAlpha(C.accent, 0.15);
-              }}
-            >
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: C.accentL,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 22,
-                  marginBottom: 14,
-                }}
-              >
-                {f.icon}
-              </div>
-              <h3
-                style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
-                  fontWeight: 800,
-                  fontSize: 18,
-                  color: base.ink,
-                  margin: "0 0 6px",
-                }}
-              >
-                {f.title}
-              </h3>
-              <p
-                style={{
-                  color: base.muted,
-                  fontSize: 13,
-                  lineHeight: 1.65,
-                  margin: 0,
-                  fontFamily: "'Barlow', sans-serif",
-                }}
-              >
-                {f.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Pricing ──────────────────────────────────────────────────────────────────
-function Pricing({ config, C, onRegister }) {
-  return (
-    <section
-      id="pricing"
-      style={{ background: base.white, padding: "80px 24px" }}
-    >
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.accent,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Pricing
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: base.ink,
-              margin: "0 0 12px",
-              letterSpacing: -0.5,
-            }}
-          >
-            Honest pricing. No surprises.
-          </h2>
-          <p
-            style={{
-              color: base.muted,
-              fontSize: 15,
-              fontFamily: "'Barlow', sans-serif",
-            }}
-          >
-            Start free. Upgrade when your business is ready to grow.
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {config.pricing.map((plan, i) => (
-            <div
-              key={i}
-              style={{
-                borderRadius: 16,
-                padding: "32px 28px",
-                background: plan.highlight ? base.ink : base.surface,
-                border: plan.highlight
-                  ? `2px solid ${C.accent}`
-                  : `1px solid ${base.border}`,
-                display: "flex",
-                flexDirection: "column",
-                position: "relative",
-                boxShadow: plan.highlight
-                  ? "0 20px 60px rgba(17,19,24,0.35)"
-                  : "none",
-              }}
-            >
-              {plan.highlight && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: -14,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    background: C.accent,
-                    color: base.white,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    padding: "5px 16px",
-                    borderRadius: 99,
-                    fontFamily: "'Barlow', sans-serif",
-                    letterSpacing: "0.08em",
-                    boxShadow: `0 4px 12px ${hexAlpha(C.accent, 0.4)}`,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  MOST POPULAR
-                </div>
-              )}
-
-              <div style={{ marginBottom: 20 }}>
-                <p
-                  style={{
-                    color: plan.highlight ? "rgba(246,238,228,0.5)" : C.accent,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.12em",
-                    margin: "0 0 6px",
-                    fontFamily: "'Barlow', sans-serif",
-                  }}
-                >
-                  {plan.name}
-                </p>
-                <div
-                  style={{ display: "flex", alignItems: "baseline", gap: 4 }}
-                >
-                  <span
-                    style={{
-                      fontFamily: "'Barlow Condensed', sans-serif",
-                      fontWeight: 900,
-                      fontSize: 40,
-                      color: plan.highlight ? "#F6EEE4" : base.ink,
-                    }}
-                  >
-                    {plan.price}
-                  </span>
-                  <span
-                    style={{
-                      color: plan.highlight
-                        ? "rgba(246,238,228,0.4)"
-                        : base.muted,
-                      fontSize: 14,
-                      fontFamily: "'Barlow', sans-serif",
-                    }}
-                  >
-                    {plan.period}
-                  </span>
-                </div>
-                <p
-                  style={{
-                    color: plan.highlight
-                      ? "rgba(246,238,228,0.4)"
-                      : base.muted,
-                    fontSize: 12,
-                    margin: "4px 0 0",
-                    fontFamily: "'Barlow', sans-serif",
-                  }}
-                >
-                  {plan.desc}
-                </p>
-              </div>
-
-              <ul
-                style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: "0 0 28px",
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                }}
-              >
-                {plan.features.map((f, j) => (
-                  <li
-                    key={j}
-                    style={{
-                      display: "flex",
-                      gap: 10,
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 20 20"
-                      fill={C.accent}
-                      style={{ flexShrink: 0, marginTop: 2 }}
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <span
-                      style={{
-                        color: plan.highlight
-                          ? "rgba(246,238,228,0.75)"
-                          : base.text,
-                        fontSize: 13,
-                        fontFamily: "'Barlow', sans-serif",
-                      }}
-                    >
-                      {f}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                onClick={onRegister}
-                style={{
-                  background: plan.highlight ? C.accent : base.ink,
-                  border: "none",
-                  borderRadius: 10,
-                  padding: "12px",
-                  color: plan.highlight ? base.white : "#F6EEE4",
-                  fontWeight: 700,
-                  fontSize: 14,
-                  fontFamily: "'Barlow', sans-serif",
-                  cursor: "pointer",
-                  boxShadow: plan.highlight
-                    ? `0 6px 20px ${hexAlpha(C.accent, 0.35)}`
-                    : "none",
-                  transition: "opacity .2s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
-                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-              >
-                {plan.cta}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Testimonials ─────────────────────────────────────────────────────────────
-function Testimonials({ config, C }) {
-  return (
-    <section
-      id="testimonials"
-      style={{ background: base.surface, padding: "80px 24px" }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 52 }}>
-          <p
-            style={{
-              color: C.accent,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            Testimonials
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: base.ink,
-              margin: 0,
-              letterSpacing: -0.5,
-            }}
-          >
-            Trusted by {config.label.toLowerCase()} businesses across SA
-          </h2>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-            gap: 20,
-          }}
-        >
-          {config.testimonials.map((t, i) => (
-            <div
-              key={i}
-              style={{
-                background: base.white,
-                borderRadius: 16,
-                padding: "28px 24px",
-                border: `1px solid ${hexAlpha(C.accent, 0.15)}`,
-                display: "flex",
-                flexDirection: "column",
-                gap: 16,
-              }}
-            >
-              <div style={{ display: "flex", gap: 2 }}>
-                {[...Array(5)].map((_, j) => (
-                  <span key={j} style={{ color: C.accent, fontSize: 16 }}>
-                    ★
-                  </span>
-                ))}
-              </div>
-              <p
-                style={{
-                  color: base.text,
-                  fontSize: 14,
-                  lineHeight: 1.75,
-                  fontFamily: "'Barlow', sans-serif",
-                  margin: 0,
-                  flex: 1,
-                }}
-              >
-                "{t.quote}"
-              </p>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  paddingTop: 12,
-                  borderTop: `1px solid ${hexAlpha(C.accent, 0.12)}`,
-                }}
-              >
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    background: C.accentD,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 800,
-                    fontSize: 14,
-                    color: base.white,
-                    flexShrink: 0,
-                  }}
-                >
-                  {t.avatar}
-                </div>
-                <div>
-                  <p
-                    style={{
-                      fontFamily: "'Barlow Condensed', sans-serif",
-                      fontWeight: 700,
-                      fontSize: 15,
-                      color: base.ink,
-                      margin: 0,
-                    }}
-                  >
-                    {t.name}
-                  </p>
-                  <p
-                    style={{
-                      fontFamily: "'Barlow', sans-serif",
-                      fontSize: 12,
-                      color: base.muted,
-                      margin: 0,
-                    }}
-                  >
-                    {t.role}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── FAQ ──────────────────────────────────────────────────────────────────────
-function FAQ({ config, C }) {
-  const [open, setOpen] = useState(null);
-
-  return (
-    <section id="faq" style={{ background: base.white, padding: "80px 24px" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 48 }}>
-          <p
-            style={{
-              color: C.accent,
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 3,
-              textTransform: "uppercase",
-              fontFamily: "'Barlow', sans-serif",
-              marginBottom: 10,
-            }}
-          >
-            FAQ
-          </p>
-          <h2
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontWeight: 900,
-              fontSize: "clamp(28px,4vw,46px)",
-              color: base.ink,
-              margin: 0,
-              letterSpacing: -0.5,
-            }}
-          >
-            Common questions
-          </h2>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {config.faqs.map((faq, i) => (
-            <div
-              key={i}
-              style={{
-                background: open === i ? C.accentL : base.surface,
-                borderRadius: 12,
-                border: `1px solid ${open === i ? C.accent : base.border}`,
-                overflow: "hidden",
-                transition: "border-color .2s, background .2s",
-              }}
-            >
-              <button
-                onClick={() => setOpen(open === i ? null : i)}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "18px 22px",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  gap: 16,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 700,
-                    fontSize: 17,
-                    color: base.ink,
-                  }}
-                >
-                  {faq.q}
-                </span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke={C.accent}
-                  strokeWidth="2.5"
-                  style={{
-                    flexShrink: 0,
-                    transform: open === i ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform .2s",
-                  }}
-                >
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {open === i && (
-                <div
-                  style={{
-                    padding: "0 22px 18px",
-                    borderTop: `1px solid ${hexAlpha(C.accent, 0.2)}`,
-                    paddingTop: 14,
-                  }}
-                >
-                  <p
-                    style={{
-                      color: base.muted,
-                      fontSize: 14,
-                      lineHeight: 1.7,
-                      margin: 0,
-                      fontFamily: "'Barlow', sans-serif",
-                    }}
-                  >
-                    {faq.a}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── CTA Banner ───────────────────────────────────────────────────────────────
-function CTABanner({ config, C, onRegister }) {
-  return (
-    <section
-      style={{
-        background: base.ink,
-        padding: "80px 24px",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      <NoiseTile opacity={0.04} />
-           <div
-        style={{
-          maxWidth: 680,
-          margin: "0 auto",
-          textAlign: "center",
-          position: "relative",
-        }}
-      >
-       <img src={google} alt="" />
-        <h2
-          style={{
-            fontFamily: "'Barlow Condensed', sans-serif",
-            fontWeight: 900,
-            fontSize: "clamp(28px,4vw,52px)",
-            color: "#F6EEE4",
-            margin: "0 0 16px",
-            letterSpacing: -0.5,
-          }}
-        >
-          Ready to get paid faster?
-        </h2>
-        <p
-          style={{
-            color: "rgba(246,238,228,0.4)",
-            fontSize: 16,
-            margin: "0 0 36px",
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          Join hundreds of {config.label.toLowerCase()} businesses already using
-          GerboAI to quote professionally and get paid on time.
-        </p>
-        <div
-          style={{
-            display: "flex",
-            gap: 14,
-            justifyContent: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <button
-            onClick={onRegister}
-            style={{
-              background: C.accent,
-              border: "none",
-              borderRadius: 12,
-              padding: "16px 36px",
-              color: base.white,
-              fontSize: 16,
-              fontWeight: 800,
-              fontFamily: "'Barlow Condensed', sans-serif",
-              cursor: "pointer",
-              letterSpacing: 0.5,
-              boxShadow: `0 8px 28px ${hexAlpha(C.accent, 0.45)}`,
-            }}
-          >
-            {config.cta.toUpperCase()}
-          </button>
-          <button
-            onClick={() => scrollTo("pricing")}
-            style={{
-              background: hexAlpha(C.accent, 0.1),
-              border: `1px solid ${hexAlpha(C.accent, 0.3)}`,
-              borderRadius: 12,
-              padding: "16px 28px",
-              color: "rgba(246,238,228,0.7)",
-              fontSize: 15,
-              fontWeight: 600,
-              fontFamily: "'Barlow', sans-serif",
-              cursor: "pointer",
-            }}
-          >
-            See all plans →
-          </button>
-        </div>
-        <p
-          style={{
-            color: "rgba(246,238,228,0.2)",
-            fontSize: 12,
-            marginTop: 20,
-            fontFamily: "'Barlow', sans-serif",
-          }}
-        >
-          No credit card required · Free plan available forever · Cancel anytime
-        </p>
-      </div>
-    </section>
-  );
-}
-function Footer({ onLogin, onRegister }) {
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  useEffect(() => {
-    const fn = () => setIsMobile(window.innerWidth <= 768);
-    window.addEventListener("resize", fn);
-    return () => window.removeEventListener("resize", fn);
-  }, []);
-
-  const cols = [
-    {
-      title: "Product",
-      links: [
-        "Features",
-        "Pricing",
-        "Cash Flow Dashboard",
-        "Client Portal",
-        "Reports",
-      ],
-    },
-    {
-      title: "Resources",
-      links: ["Help Centre", "Video Guides", "Blog", "API Docs", "Community"],
-    },
-    {
-      title: "Company",
-      links: [
-        "About GerboAI",
-        "Contact Us",
-        "Privacy Policy",
-        "Terms of Service",
-        "Made in Africa",
-      ],
-    },
-  ];
-
-  return (
-    <footer
-      style={{
-        background: "#040e0b",
-        borderTop: "1px solid rgba(255,255,255,0.05)",
-        padding: isMobile ? "48px 20px 28px" : "56px 24px 32px",
-      }}
-    >
-      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: isMobile
-              ? "1fr"
-              : "2fr repeat(3, 1fr)",
-            gap: isMobile ? 36 : 40,
-            marginBottom: isMobile ? 36 : 48,
-          }}
-        >
-          {/* Brand */}
-          <div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                marginBottom: 16,
-              }}
-            >
-              <div
-                style={{
-                  background: "transparent",
-                  width: 160,
-                  borderRadius: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 16,
-                }}
-              >
-                <img src={logo} alt="" />
-              </div>
-            </div>
-            <p
-              style={{
-                color: "rgba(255,255,255,0.3)",
-                fontSize: 13,
-                lineHeight: 1.7,
-                fontFamily: "'Barlow', sans-serif",
-                marginBottom: 20,
-                maxWidth: isMobile ? "100%" : 220,
-              }}
-            >
-              Professional invoicing software built specifically for South
-              African accounting firms and practitioners.
-            </p>
-            <button
-              onClick={onRegister}
-              style={{
-                background: C.green,
-                border: "none",
-                borderRadius: 8,
-                padding: "10px 20px",
-                color: C.white,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "'Barlow', sans-serif",
-                cursor: "pointer",
-              }}
-            >
-              Get started free
-            </button>
-          </div>
-
-          {/* Link columns — 2-up on mobile so they don't all stack to one long column */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isMobile
-                ? "repeat(2, 1fr)"
-                : "repeat(3, 1fr)",
-              gap: isMobile ? "28px 16px" : 40,
-              gridColumn: isMobile ? "auto" : "span 3",
-            }}
-          >
-            {cols.map((col, i) => (
-              <div key={i}>
-                <p
-                  style={{
-                    fontFamily: "'Barlow Condensed', sans-serif",
-                    fontWeight: 800,
-                    fontSize: 14,
-                    color: "rgba(255,255,255,0.5)",
-                    textTransform: "uppercase",
-                    letterSpacing: 1,
-                    margin: "0 0 16px",
-                  }}
-                >
-                  {col.title}
-                </p>
-                <div
-                  style={{ display: "flex", flexDirection: "column", gap: 10 }}
-                >
-                  {col.links.map((l) => (
-                    <a
-                      key={l}
-                      href="#"
-                      style={{
-                        color: "rgba(255,255,255,0.35)",
-                        fontSize: 13,
-                        fontFamily: "'Barlow', sans-serif",
-                        textDecoration: "none",
-                        transition: "color .15s",
-                      }}
-                      onMouseEnter={(e) => (e.target.style.color = C.white)}
-                      onMouseLeave={(e) =>
-                        (e.target.style.color = "rgba(255,255,255,0.35)")
-                      }
-                    >
-                      {l}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
-          style={{
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-            paddingTop: 24,
-            display: "flex",
-            flexDirection: isMobile ? "column" : "row",
-            justifyContent: "space-between",
-            alignItems: isMobile ? "flex-start" : "center",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            © {new Date().getFullYear()} GerboAI. All rights reserved.
-          </p>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
-              margin: 0,
-            }}
-          >
-            Proudly  African ·
-          </p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-// ─── Main page ────────────────────────────────────────────────────────────────
-export default function SubdomainLandingPage() {
+/* ─── Page ──────────────────────────────────────────────────────────────── */
+export default function LandscapingLanding() {
   const navigate = useNavigate();
   const { subdomain } = useSubdomain();
-  const config = getIndustryConfig(subdomain);
+  const config = getIndustryConfig(subdomain) || {};
 
-  // Build runtime color tokens from the config's accent colour
-  const C = tokens(config.accent);
+  const [quote, setQuote] = useState(0);
+  const [faqOpen, setFaqOpen] = useState(null);
+  const [task, setTask] = useState("");
 
   const goLogin = () => navigate("/login");
   const goRegister = () => {
-  localStorage.setItem("pendingDashboardId", "landscaping"); // use the real id
-  navigate("/register?industry=landscaping");
-};
+    localStorage.setItem("pendingDashboardId", "landscaping");
+    navigate("/register?industry=landscaping");
+  };
+
+  const features = (config.features || []).slice(0, 6);
+  const testimonials = config.testimonials || [];
+  const faqs = (config.faqs || []).slice(0, 3);
+  const plans = config.pricing || [];
+  const steps = config.steps || FALLBACK_STEPS;
+  const label = config.label || "Landscaping";
+
+  // rotate the quote slowly; clicking a dot also changes it
+  useEffect(() => {
+    if (testimonials.length < 2) return;
+    const t = setInterval(
+      () => setQuote((q) => (q + 1) % testimonials.length),
+      7000,
+    );
+    return () => clearInterval(t);
+  }, [testimonials.length]);
+
+  const activeQuote = testimonials[quote];
+  const title =
+    config.metaTitle ||
+    "Quoting & Invoicing Software for Landscaping Businesses | GerboAI";
+  const desc =
+    config.metaDescription ||
+    "Send professional quotes, track materials and crew labour, and get paid faster. Built for African landscaping and garden services businesses. Free plan available, no credit card required.";
+  const url = `https://${subdomain}.gerboai.com/`;
+
+  const onTask = (e) => {
+    e.preventDefault();
+    goRegister();
+  };
 
   return (
     <>
-    <Helmet>
-  <title>{config.metaTitle || `Quoting & Invoicing Software for Landscaping Businesses | GerboAI`}</title>
-  <meta
-    name="description"
-    content={
-      config.metaDescription ||
-      "Send professional quotes, track materials and crew labour, and get paid faster. Built for African landscaping and garden services businesses. Free plan available, no credit card required."
-    }
-  />
-  <link rel="canonical" href={`https://${subdomain}.gerboai.com/`} />
+      <Helmet>
+        <title>{title}</title>
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={url} />
+        <meta property="og:site_name" content="GerboAI" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={desc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={`${url}og-image.jpg`} />
+        <meta property="og:locale" content="en_ZA" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={desc} />
+        <meta name="twitter:image" content={`${url}og-image.jpg`} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: `GerboAI for ${config.label || "Landscaping"}`,
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            url,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            ...(config.ratingValue && config.ratingCount
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: config.ratingValue,
+                    ratingCount: config.ratingCount,
+                  },
+                }
+              : {}),
+          })}
+        </script>
+        {config.faqs?.length > 0 && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: config.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            })}
+          </script>
+        )}
+      </Helmet>
 
-  {/* Open Graph */}
-  <meta property="og:site_name" content="GerboAI" />
-  <meta
-    property="og:title"
-    content={config.metaTitle || `Quoting & Invoicing Software for Landscaping Businesses | GerboAI`}
-  />
-  <meta
-    property="og:description"
-    content={
-      config.metaDescription ||
-      "Quotes, material tracking, and invoicing built for African landscaping businesses."
-    }
-  />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={`https://${subdomain}.gerboai.com/`} />
-  <meta property="og:image" content={`https://${subdomain}.gerboai.com/og-image.jpg`} />
-  <meta property="og:locale" content="en_ZA" />
+      <style>{css}</style>
 
-  {/* Twitter */}
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta
-    name="twitter:title"
-    content={config.metaTitle || `Quoting & Invoicing Software for Landscaping Businesses | GerboAI`}
-  />
-  <meta
-    name="twitter:description"
-    content={
-      config.metaDescription ||
-      "Quotes and invoicing — built for African landscaping businesses."
-    }
-  />
-  <meta name="twitter:image" content={`https://${subdomain}.gerboai.com/og-image.jpg`} />
+      <div className="gl gl-page">
+        <section className="gl-window" id="top">
+          {/* ───────── Sidebar ───────── */}
+          <aside className="gl-side">
+            <img
+              src={logotop}
+              alt="GerboAI"
+              style={{ width: 130, maxWidth: "100%" }}
+            />
 
-  {/* Structured data: software */}
-  <script type="application/ld+json">
-    {JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": `GerboAI for ${config.label || "Landscaping"}`,
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web",
-      "url": `https://${subdomain}.gerboai.com/`,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      ...(config.ratingValue && config.ratingCount
-        ? {
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": config.ratingValue,
-              "ratingCount": config.ratingCount
-            }
-          }
-        : {})
-    })}
-  </script>
+            <div className="gl-groups">
+              <div className="gl-group">
+                <h4>General</h4>
+                <button className="gl-nav on" onClick={goRegister}>
+                  <span className="gl-ico">🏠</span>Dashboard
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🌿</span>Jobs
+                </button>
+              </div>
+              <div className="gl-group">
+                <h4>Work</h4>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">📝</span>Quotes
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🪴</span>Materials
+                </button>
+              </div>
+              <div className="gl-group">
+                <h4>Money</h4>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">👤</span>Clients
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">🧾</span>Invoices
+                </button>
+                <button className="gl-nav" onClick={goRegister}>
+                  <span className="gl-ico">💳</span>Payments
+                </button>
+              </div>
+            </div>
 
-  {/* Structured data: FAQ */}
-  {config.faqs?.length > 0 && (
-    <script type="application/ld+json">
-      {JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": config.faqs.map((f) => ({
-          "@type": "Question",
-          "name": f.q,
-          "acceptedAnswer": { "@type": "Answer", "text": f.a }
-        }))
-      })}
-    </script>
-  )}
-</Helmet>
-      <style>{fontStyle}</style>
-      <div style={{ minHeight: "100vh", fontFamily: "'Barlow', sans-serif" }}>
-        <Navbar
-          config={config}
-          C={C}
-          onLogin={goLogin}
-          onRegister={goRegister}
-        />
-        <Hero config={config} C={C} onRegister={goRegister} />
-        <LayDivider C={C} />
-        <Features config={config} C={C} />
-        <Pricing config={config} C={C} onRegister={goRegister} />
-        <Testimonials config={config} C={C} />
-        <FAQ config={config} C={C} />
-        <CTABanner config={config} C={C} onRegister={goRegister} />
-        <Footer
-          config={config}
-          C={C}
-          onLogin={goLogin}
-          onRegister={goRegister}
-        />
+            <div className="gl-promo">
+              <div style={{ fontSize: 30 }}>🌳</div>
+              <p>Free plan available. No credit card needed.</p>
+              <button onClick={goRegister}>Create account ›</button>
+            </div>
+          </aside>
+
+          {/* ───────── Main ───────── */}
+          <main className="gl-main">
+            <div className="gl-search">
+              <span aria-hidden="true">🔍</span>
+              <input
+                type="text"
+                placeholder="Search jobs, clients or invoices"
+                aria-label="Search"
+                onFocus={goRegister}
+                readOnly
+              />
+            </div>
+
+            <p className="gl-crumb">Contractor's dashboard</p>
+            <p className="gl-title">Dashboard</p>
+
+            {/* Banner 1: hero */}
+            <div className="gl-card gl-hero">
+              <div>
+                <h1>
+                  {config.headline ||
+                    "Quote gardens, track materials and invoice in one place"}
+                </h1>
+                <p>
+                  {config.subheadline ||
+                    "Send professional quotes, track materials and crew labour, and get paid faster without spreadsheets."}
+                </p>
+                <button className="gl-btn-white" onClick={goRegister}>
+                  {config.cta || "Start Now"}
+                </button>
+              </div>
+              <div className="gl-art" aria-hidden="true">
+                <span
+                  className="gl-tree"
+                  style={{ width: 54, height: 120, left: 4, bottom: 10 }}
+                />
+                <span
+                  className="gl-tree"
+                  style={{
+                    width: 36,
+                    height: 80,
+                    left: 52,
+                    bottom: 4,
+                    opacity: 0.8,
+                  }}
+                />
+                <span
+                  className="gl-tree"
+                  style={{
+                    width: 40,
+                    height: 90,
+                    right: 4,
+                    bottom: 8,
+                    opacity: 0.85,
+                  }}
+                />
+                <div
+                  className="gl-float"
+                  style={{ left: "18%", top: 6, width: 150 }}
+                >
+                  <b>Lawn &amp; hedge service</b>
+                  Crew booked for 08:00
+                  <br />
+                  <span className="gl-pill">Scheduled</span>
+                </div>
+                <div
+                  className="gl-float"
+                  style={{ right: "4%", bottom: 14, width: 140 }}
+                >
+                  <b>R 4,850</b>
+                  Invoice #1042
+                  <br />
+                  <span className="gl-pill">Paid</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Banner 2: how it works */}
+            <div className="gl-card gl-steps">
+              <div>
+                <h2>Invoice a job in under 60 seconds</h2>
+                {steps.map((s, i) => (
+                  <div className="gl-step" key={i}>
+                    <span className="n">{i + 1}</span>
+                    <div>
+                      <strong>{s.title}.</strong> {s.desc}
+                    </div>
+                  </div>
+                ))}
+                <button
+                  className="gl-btn-purple"
+                  onClick={goRegister}
+                  style={{ marginTop: 8 }}
+                >
+                  Start now
+                </button>
+              </div>
+              <div className="gl-phone" aria-hidden="true">
+                <small>Invoice #1042</small>
+                <div className="amt">R 4,850</div>
+                <div className="row">
+                  <span>Crew labour</span>
+                  <span>R 2,600</span>
+                </div>
+                <div className="row">
+                  <span>Materials</span>
+                  <span>R 2,250</span>
+                </div>
+                <div
+                  className="row"
+                  style={{
+                    background: "#fff",
+                    color: P.purpleDark,
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>Paid by card</span>
+                  <span>✓</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Banner 3: features + FAQ */}
+            <div className="gl-card gl-feat">
+              <h2>Every tool your {label} business needs</h2>
+              <div className="gl-feat-grid">
+                {features.map((f, i) => (
+                  <div className="gl-feat-item" key={i}>
+                    <span
+                      className="gl-ico"
+                      style={{ width: 36, height: 36, fontSize: 17 }}
+                    >
+                      {f.icon}
+                    </span>
+                    <div>
+                      <h3>{f.title}</h3>
+                      <p>{f.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {faqs.length > 0 && (
+                <div className="gl-faq">
+                  {faqs.map((f, i) => (
+                    <div key={i}>
+                      <button
+                        onClick={() => setFaqOpen(faqOpen === i ? null : i)}
+                        aria-expanded={faqOpen === i}
+                      >
+                        {f.q}
+                        <span style={{ color: P.purple, fontSize: 16 }}>
+                          {faqOpen === i ? "−" : "+"}
+                        </span>
+                      </button>
+                      {faqOpen === i && <p>{f.a}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </main>
+
+          {/* ───────── Right rail ───────── */}
+          <aside className="gl-rail">
+            <div className="gl-rail-top">
+              <button className="gl-ghost" onClick={goLogin}>
+                Sign in
+              </button>
+            </div>
+
+            {testimonials.length > 0 && (
+              <>
+                <p className="gl-label" style={{ marginTop: 0 }}>
+                  Our clients
+                </p>
+                <div className="gl-avatars">
+                  {testimonials.slice(0, 6).map((t, i) => (
+                    <Avatar key={i} label={t.avatar} i={i} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            <p className="gl-label">Add a quick task</p>
+            <form className="gl-task" onSubmit={onTask}>
+              <input
+                value={task}
+                onChange={(e) => setTask(e.target.value)}
+                placeholder="Enter your business name"
+                aria-label="Your business name"
+              />
+              <button type="submit" aria-label="Get started">
+                ➤
+              </button>
+            </form>
+
+            {activeQuote && (
+              <>
+                <p className="gl-label">What owners say</p>
+                <div className="gl-quote">
+                  <span className="gl-quote-badge">{activeQuote.avatar}</span>
+                  <q>
+                    {activeQuote.quote}
+                    <small>
+                      {activeQuote.name}, {activeQuote.role}
+                    </small>
+                  </q>
+                </div>
+                <div className="gl-dots">
+                  {testimonials.map((_, i) => (
+                    <button
+                      key={i}
+                      className={i === quote ? "on" : ""}
+                      onClick={() => setQuote(i)}
+                      aria-label={`Show testimonial ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {config.stats && (
+              <>
+                <p className="gl-label">In numbers</p>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 8,
+                  }}
+                >
+                  {config.stats.slice(0, 4).map(([v, l], i) => (
+                    <div
+                      key={i}
+                      style={{
+                        background: P.lilacSoft,
+                        borderRadius: 10,
+                        padding: "10px 12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 16,
+                          fontWeight: 600,
+                          color: P.purpleDark,
+                        }}
+                      >
+                        {v}
+                      </div>
+                      <div style={{ fontSize: 10, color: P.muted }}>{l}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <button className="gl-add" onClick={goRegister}>
+              + Start free
+            </button>
+
+            {plans.length > 0 && (
+              <>
+                <p
+                  className="gl-label"
+                  style={{ marginTop: 22, fontSize: 13, color: P.text }}
+                >
+                  Plans
+                </p>
+                {plans.map((p, i) => (
+                  <div
+                    className={`gl-plan${p.highlight ? " hot" : ""}`}
+                    key={i}
+                  >
+                    <span className="gl-plan-ico">
+                      {p.highlight ? "⭐" : "🏷️"}
+                    </span>
+                    <div>
+                      <b>{p.name}</b>
+                      <small>
+                        {p.price}
+                        {p.period}
+                      </small>
+                    </div>
+                    <button onClick={goRegister}>Choose</button>
+                  </div>
+                ))}
+              </>
+            )}
+          </aside>
+        </section>
+
+        <p className="gl-foot">
+          © {new Date().getFullYear()} GerboAI. Proudly African.
+        </p>
       </div>
     </>
   );
