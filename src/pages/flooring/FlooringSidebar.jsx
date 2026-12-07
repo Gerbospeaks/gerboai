@@ -302,11 +302,11 @@ export default function FlooringSidebar({
           className={`fixed inset-0 bg-black/60 z-40 transition-opacity duration-300 ${sidebarOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
           onClick={() => setSidebarOpen(false)}
         />
-        <div
-          className={`fixed inset-y-3 left-3 z-50 w-72 max-w-[85vw] rounded-2xl shadow-2xl transform transition-transform duration-300 ease-in-out ${sidebarOpen ? "translate-x-0" : "-translate-x-[calc(100%+2rem)]"}`}
-        >
-          <SidebarContent />
-        </div>
+       <div
+  className={`fixed inset-y-3 left-3 z-50 w-72 max-w-[85vw] rounded-2xl bg-[#14100a] shadow-2xl transform transition-transform duration-300 ease-in-out ${sidebarOpen ? "translate-x-0" : "-translate-x-[calc(100%+2rem)]"}`}
+>
+  <SidebarContent />
+</div>
       </div>
 
       {/* DESKTOP — floats as a rounded card with vertical margin, not full height */}
