@@ -23,7 +23,7 @@ import {
   Repeat,
   AlignLeft,
 } from "lucide-react";
-import logo from "../assets/img/solidflo.png";
+import logo from "../assets/img/solidlogo.png";
 import instagram from "../assets/images/instagram.png";
 import facebook from "../assets/images/facebook.png";
 import twitter from "../assets/images/twitter.png";
