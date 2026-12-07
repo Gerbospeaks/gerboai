@@ -21,8 +21,8 @@ const P = {
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-  .up-page { min-height:100vh; background:${P.page}; padding:40px 24px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
-  .up-frame { max-width:1180px; margin:0 auto; background:${P.white}; border-radius:28px; overflow:hidden; overflow:clip; display:grid; grid-template-columns:220px minmax(0,1fr) 290px; grid-template-rows:minmax(0,1fr); height:min(760px, calc(100vh - 80px)); min-height:620px; box-shadow:0 20px 60px rgba(42,24,32,.14); }
+  .up-page { min-height:100vh; background:${P.page}; padding:0px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
+  .up-frame { max-width:none; width:100%; margin:0; background:${P.white}; border-radius:0; overflow:hidden; overflow:clip; display:grid; grid-template-columns:220px minmax(0,1fr) 290px; grid-template-rows:minmax(0,1fr); height:min(760px, calc(100vh - 80px)); min-height:620px; box-shadow:0 20px 60px rgba(42,24,32,.14); }
   .up-side { padding:28px 22px 22px; display:flex; flex-direction:column; border-right:1px solid ${P.line}; overflow-y:auto; }
   .up-main { background:${P.main}; padding:22px 18px 0; overflow-y:auto; }
   .up-right { padding:22px 20px; border-left:1px solid ${P.line}; overflow-y:auto; }

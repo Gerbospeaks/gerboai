@@ -140,10 +140,10 @@ const css = `
     outline: 2px solid ${P.purple}; outline-offset: 2px;
   }
 
-  .gl-page { min-height: 100vh; background: ${P.page}; padding: 40px 24px; }
+  .gl-page { min-height: 100vh; background: ${P.page}; padding: 0px; }
   .gl-window {
-    max-width: 1180px; margin: 0 auto; background: ${P.white};
-    border-radius: 28px; overflow: hidden;
+    max-width: none; width: 100%; margin: 0; background: ${P.white};
+    border-radius: 0; overflow: hidden;
     display: grid; grid-template-columns: 220px minmax(0, 1fr) 290px;
     box-shadow: 0 24px 60px rgba(30, 27, 60, .12);
   }
