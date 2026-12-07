@@ -5,8 +5,8 @@ import google from "../../assets/google-play.png";
 
 /* ─── Tokens ─────────────────────────────────────────────────────────────── */
 const P = {
-  purple: "#7c4dff",
-  purpleDark: "#6636e8",
+  purple: "#010554",
+  purpleDark: "#2c2e78",
   purpleLight: "#f1eaff",
   purpleMid: "#e4d7ff",
   page: "#dde1ea",

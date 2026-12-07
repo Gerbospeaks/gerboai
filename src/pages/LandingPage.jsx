@@ -375,8 +375,8 @@ const dashCss = `
     --base:#ffffff; --base-deep:#f7f7fb; --panel:#ffffff;
     --ink:#111827; --ink-mid:#4b5563; --ink-dim:#6b7280;
     --line:#eef0f4; --line-strong:#d9dce4;
-    --accent:#7c4dff; --accent-soft:#f1eaff; --signal:#0b8a5e;
-    --serif:'Poppins',sans-serif; --purple:#7c4dff; --purple-dark:#6636e8; --lilac:#f1eaff; --lilac-mid:#e4d7ff;
+    --accent:#010554; --accent-soft:#f1eaff; --signal:#0b8a5e;
+    --serif:'Poppins',sans-serif; --purple:#010554; --purple-dark:#2c2e78; --lilac:#f1eaff; --lilac-mid:#e4d7ff;
     font-family:'Poppins',sans-serif; background:#dde1ea; overflow-x:clip; padding-bottom:0;
   }
   .lp h1,.lp h2,.lp h3 { font-family:'Poppins',sans-serif; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
