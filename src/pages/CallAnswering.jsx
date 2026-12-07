@@ -10,7 +10,8 @@ import {
   CheckCircle,
   ArrowRight,
 } from "lucide-react";
-
+import { useDisplayCurrency } from "../contexts/CurrencyContext";
+const DEMO_RATE_ZAR = 850;
 /* ─── Data ───────────────────────────────────────────────────────────────── */
 const CALL_FEATURES = [
   {
@@ -176,7 +177,9 @@ const CallDemo = () => {
 };
 
 /* ─── Section ────────────────────────────────────────────────────────────── */
-const CallAnswering = ({ localPrice, currencyLoading, onStart, onContact }) => (
+const CallAnswering = ({ onStart, onContact }) => {
+  const { code, loading, formatPrice } = useDisplayCurrency();
+  return (
   <section id="call-answering" className="lp-section">
     <div className="lp-section-inner">
       <div className="lp-section-head center">
@@ -210,12 +213,44 @@ const CallAnswering = ({ localPrice, currencyLoading, onStart, onContact }) => (
           </div>
         ))}
       </div>
+<div className="cl-plans">
+          {CALL_PLANS.map((p) => (
+            <div
+              key={p.name}
+              className={`lp-card visible cl-plan${p.popular ? " popular" : ""}`}
+            >
+              {p.popular && <span className="cl-badge">Most popular</span>}
+              <h3>{p.name}</h3>
+              <div className="cl-price">
+  {loading ? "…" : formatPrice(p.usd, "USD", 0)}
+  <small> / month</small>
+</div>
+              <ul className="cl-plan-list">
+                {p.features.map((f) => (
+                  <li key={f}>
+                    <CheckCircle size={16} /> {f}
+                  </li>
+                ))}
+              </ul>
+              <button
+                className="lp-btn" /* use your real button class */
+                onClick={() => (p.name === "Elite" ? onContact?.(p) : onStart?.(p))}
+              >
+                {p.cta} <ArrowRight size={16} />
+              </button>
+            </div>
+          ))}
+        </div>
 
-   
-     
-    </div>
-  </section>
-);
+      {code !== "USD" && (
+  <p className="cl-note">
+    Plans are billed in USD. Prices in {code} are approximate.
+  </p>
+)}
+      </div>
+    </section>
+  );
+};
 
 export default CallAnswering;
 
@@ -238,6 +273,16 @@ export const callAnsweringCss = `
 .cl-summary-title{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;margin-bottom:10px}
 .cl-row{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid rgba(26,35,64,.07)}
 .cl-row span:first-child{opacity:.6}
+.cl-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.cl-plan{position:relative;display:flex;flex-direction:column;gap:12px}
+.cl-plan.popular{border:2px solid #e8442a}
+.cl-badge{position:absolute;top:-12px;left:20px;background:#e8442a;color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
+.cl-price{font-size:30px;font-weight:700}
+.cl-price small{font-size:14px;font-weight:400;opacity:.6}
+.cl-plan-list{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px;font-size:14px}
+.cl-plan-list li{display:flex;gap:8px;align-items:flex-start}
+.cl-note{text-align:center;opacity:.6;font-size:13px;margin-top:16px}
+@media(max-width:900px){.cl-plans{grid-template-columns:1fr}}
 .cl-tag{background:#fde7e3;color:#e8442a;padding:1px 10px;border-radius:99px;font-weight:600;font-size:12px}
 @keyframes clPulse{0%{box-shadow:0 0 0 0 rgba(232,68,42,.55)}70%{box-shadow:0 0 0 12px rgba(232,68,42,0)}100%{box-shadow:0 0 0 0 rgba(232,68,42,0)}}
 @keyframes clIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

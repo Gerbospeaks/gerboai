@@ -1,29 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import logo from "../assets/img/logo.png";
+import { useDisplayCurrency } from "../contexts/CurrencyContext";
 const fmt = (n) =>
-  (Number.isFinite(n) ? n : 0).toLocaleString("en-ZA", {
+  (Number.isFinite(n) ? n : 0).toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-
-const FIELDS = [
+const DEMO_RATE_ZAR = 850;
+const buildFields = (rateText) => [
   { key: "clientName", text: "Naledi Mokoena" },
   { key: "clientDetail", text: "082 555 0134" },
   { key: "billName", text: "Mokoena Logistics Pty Ltd" },
   { key: "billDetail", text: "accounts@mokologistics.co.za" },
   { key: "description", text: "Full service and brake replacement" },
   { key: "qty", text: "2" },
-  { key: "rate", text: "850.00" },
+  { key: "rate", text: rateText },
 ];
 
-function buildSequence() {
+function buildSequence(fields) {
   const seq = [];
-  FIELDS.forEach(({ key, text }) => {
+  fields.forEach(({ key, text }) => {
     text.split("").forEach((char) => seq.push({ field: key, char }));
   });
   return seq;
 }
-
 function keyIdForChar(ch) {
   if (ch === " ") return "SPACE";
   if (ch === ".") return ".";
@@ -325,19 +325,28 @@ function Keyboard({ activeKeys, idle, onKeyRef, surfaceRef, children }) {
 const Cursor = ({ show, reduced }) =>
   show && !reduced ? <span className="hio-cursor">|</span> : null;
 export default function HeroInvoiceOverlay() {
-  const sequence = useMemo(buildSequence, []);
-  const totalSteps = sequence.length;
   const reducedMotion = useReducedMotion();
+  const { ready, symbol, toLocal } = useDisplayCurrency();
+  const sym = ready ? symbol : "";
+
+  const rateText = useMemo(() => {
+    const local = ready ? toLocal(DEMO_RATE_ZAR, "ZAR") : null;
+    return `${Math.max(1, Math.round(local ?? DEMO_RATE_ZAR))}.00`;
+  }, [ready, toLocal]);
+
+  const fields = useMemo(() => buildFields(rateText), [rateText]);
+  const sequence = useMemo(() => buildSequence(fields), [fields]);
+  const totalSteps = sequence.length;
 
   const fieldStarts = useMemo(() => {
     const starts = {};
     let running = 0;
-    FIELDS.forEach(({ key, text }) => {
+    fields.forEach(({ key, text }) => {
       starts[key] = running;
       running += text.length;
     });
     return starts;
-  }, []);
+  }, [fields]);
 
   const [step, setStep] = useState(reducedMotion ? totalSteps : 0);
   const [activeKeys, setActiveKeys] = useState(new Set());
@@ -359,15 +368,16 @@ export default function HeroInvoiceOverlay() {
     });
   };
 
-  useEffect(() => {
-    if (reducedMotion) {
-      setStep(totalSteps);
-      setActiveKeys(new Set());
-      setFingertip((f) => ({ ...f, visible: false }));
-      return;
-    }
+ useEffect(() => {
+  if (reducedMotion) {
+    setStep(totalSteps);
+    setActiveKeys(new Set());
+    setFingertip((f) => ({ ...f, visible: false }));
+    return;
+  }
+  if (!ready) return;
 
-    let cancelled = false;
+  let cancelled = false;
 
     function releaseKeysSoon() {
       setTimeout(() => {
@@ -417,11 +427,11 @@ export default function HeroInvoiceOverlay() {
       clearTimeout(timeoutRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sequence, totalSteps, reducedMotion]);
+  }, [sequence, totalSteps, reducedMotion, ready]);
 
   const typed = {};
   let currentFieldKey = null;
-  FIELDS.forEach(({ key, text }) => {
+  fields.forEach(({ key, text }) => {
     const count = Math.max(0, Math.min(text.length, step - fieldStarts[key]));
     typed[key] = text.slice(0, count);
     if (step < totalSteps && sequence[step]?.field === key) {
@@ -436,8 +446,6 @@ export default function HeroInvoiceOverlay() {
     const vat = subtotal * 0.15;
     return { subtotal, vat, total: subtotal + vat };
   }, [qtyNum, rateNum]);
-
- <Cursor show={currentFieldKey === "clientName"} reduced={reducedMotion} />
 
   const fingerStyle = {
     transform: `translate(${fingertip.x - 13}px, ${fingertip.y - 13}px)`,
@@ -526,11 +534,11 @@ export default function HeroInvoiceOverlay() {
               <Cursor show={currentFieldKey === "qty"} />
             </span>
             <span className="hio-col-rate hio-num">
-              R {typed.rate}
+              {sym} {typed.rate}
               <Cursor show={currentFieldKey === "rate"} />
             </span>
             <span className="hio-col-amt hio-num hio-amount">
-              R {fmt(qtyNum * rateNum)}
+             {sym} {fmt(qtyNum * rateNum)}
             </span>
           </div>
         </div>
@@ -538,15 +546,15 @@ export default function HeroInvoiceOverlay() {
         <div className="hio-totals">
           <div className="hio-total-line">
             <span>Subtotal</span>
-            <span>R {fmt(subtotal)}</span>
+            <span>{sym} {fmt(subtotal)}</span>
           </div>
           <div className="hio-total-line">
             <span>VAT (15%)</span>
-            <span>R {fmt(vat)}</span>
+            <span>{sym} {fmt(vat)}</span>
           </div>
           <div className="hio-total-line hio-total-final">
             <span>Total due</span>
-            <span>R {fmt(total)}</span>
+            <span>{sym} {fmt(total)}</span>
           </div>
         </div>
       </div>

@@ -241,5 +241,47 @@ export function useCurrency() {
   }
   return ctx;
 }
+const symbolFor = (code) => {
+  try {
+    return (
+      new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: code,
+        currencyDisplay: "narrowSymbol",
+      })
+        .formatToParts(0)
+        .find((p) => p.type === "currency")?.value ?? code
+    );
+  } catch {
+    return code;
+  }
+};
 
+// Visitor-facing display currency: resolved (supported or USD), with conversion.
+export function useDisplayCurrency() {
+  const { currencyCode, convertTo, ready, loading } = useCurrency();
+  const code = resolveCurrency(currencyCode);
+
+  // Convert `amount` from `from` into the visitor's display currency.
+  const toLocal = useCallback(
+    (amount, from = "USD") => convertTo(amount, from, code),
+    [convertTo, code]
+  );
+
+  // Converted + formatted. If rates aren't available, show the original
+  // currency instead of mislabelling the number.
+  const formatPrice = useCallback(
+    (amount, from = "USD", digits = 0) => {
+      const v = convertTo(amount, from, code);
+      return v === null
+        ? formatMoney(amount, from, digits)
+        : formatMoney(v, code, digits);
+    },
+    [convertTo, code]
+  );
+
+  const symbol = useMemo(() => symbolFor(code), [code]);
+
+  return { code, symbol, ready, loading, toLocal, formatPrice };
+}
 export default CurrencyContext;
