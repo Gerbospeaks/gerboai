@@ -20,8 +20,8 @@ const P = {
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-  .gd-page { min-height:100vh; background:${P.page}; padding:40px 24px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
-  .gd-frame { max-width:1180px; margin:0 auto; background:${P.white}; border-radius:28px; overflow:hidden; display:grid; grid-template-columns:220px minmax(0,1fr) 290px; height:min(760px, calc(100vh - 80px)); min-height:620px; box-shadow:0 20px 60px rgba(30,41,59,.12); }
+  .gd-page { min-height:100vh; background:${P.page}; padding:0px; font-family:'Poppins',sans-serif; color:${P.ink}; box-sizing:border-box; }
+  .gd-frame { max-width:none; width:100%; margin:0; background:${P.white}; border-radius:0; overflow:hidden; display:grid; grid-template-columns:240px minmax(0,1fr) 320px; height:100vh; min-height:0; box-shadow:none; }
   .gd-side { padding:28px 22px 22px; display:flex; flex-direction:column; border-right:1px solid ${P.line}; overflow-y:auto; }
   .gd-main { background:#f7f7fb; padding:22px 18px 0; overflow-y:auto; }
   .gd-right { padding:22px 20px; border-left:1px solid ${P.line}; overflow-y:auto; }
