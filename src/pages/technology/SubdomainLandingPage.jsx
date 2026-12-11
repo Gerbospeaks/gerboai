@@ -616,11 +616,14 @@ export default function SubdomainLandingPage() {
                   </div>
                 ))}
               </div>
-              <img
-                src={google}
-                alt="Get it on Google Play"
-                style={{ height: 34, marginTop: 14 }}
-              />
+              <a
+                      href="https://play.google.com/store/apps/details?id=com.gerboai.invoice&pcampaignid=web_share"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Get GerboAI on Google Play"
+                    >
+                      <img src={google} alt="Get GerboAI on Google Play" />
+                    </a>
             </div>
 
             {/* Testimonials */}

@@ -16,17 +16,6 @@ import {
   seedCollection,
 } from "./VirtualViewKit";
 
-/**
- * VirtualNotesView – a standalone notes board for the whole workspace.
- *
- * The Upholstery NotesView hangs off a single job card (it needs a jobCardId
- * and renders nothing without one). A virtual business mostly takes notes
- * about *clients*, calls and ideas, so this one works on its own and can
- * optionally be tagged to a client or engagement.
- *
- * Firestore: users/{uid}/notes
- *   { title, body, tag, client, pinned, createdAt, updatedAt }
- */
 
 const TAGS = ["General", "Client", "Call notes", "Idea", "Follow-up"];
 const TAG_CLS = {

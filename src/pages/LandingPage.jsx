@@ -745,8 +745,22 @@ const LandingPage = () => {
                   </p>
                   <button className="gd-btn-white" onClick={() => open("register")}>Start free</button>
                   <div className="gd-badges">
-                    <img src={google} alt="Get GerboAI on Google Play" />
-                    <img src={appStore} alt="Download GerboAI on the App Store" />
+                    <a
+                      href="https://play.google.com/store/apps/details?id=com.gerboai.invoice&pcampaignid=web_share"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Get GerboAI on Google Play"
+                    >
+                      <img src={google} alt="Get GerboAI on Google Play" />
+                    </a>
+                    <a
+                      href="https://apps.apple.com/search?term=GerboAI"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Download GerboAI on the App Store"
+                    >
+                      <img src={appStore} alt="Download GerboAI on the App Store" />
+                    </a>
                   </div>
                 </div>
                 <div className="gd-hero-art" aria-label="GerboAI assistant preview">

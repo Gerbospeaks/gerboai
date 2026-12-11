@@ -412,11 +412,14 @@ export default function SubdomainLandingPage() {
                   <button className="gd-btn purple" onClick={goRegister}>
                     Start for free
                   </button>
-                  <img
-                    src={google}
-                    alt="Get it on Google Play"
-                    style={{ height: 34 }}
-                  />
+                  <a
+                      href="https://play.google.com/store/apps/details?id=com.gerboai.invoice&pcampaignid=web_share"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Get GerboAI on Google Play"
+                    >
+                      <img src={google} alt="Get GerboAI on Google Play" />
+                    </a>
                 </div>
               </div>
             </div>
