@@ -145,6 +145,15 @@ export function useHomework(uid) {
   return { homework, setHomework, loading, saveHomework, deleteHomework, reload: load };
 }
 
+// Attendance Trends, Reports and the portals read one flat record per student
+// per day, so keep that copy in step with the register.
+const saveFlatAttendance = (uid, date, studentId, status) =>
+  setDoc(
+    userDoc(uid, "attendance", `${date}_${studentId}`),
+    { studentId: String(studentId), date, status, updatedAt: serverTimestamp() },
+    { merge: true },
+  );
+
 export function useAttendance(uid, dateStr) {
   const [attendance, setAttendance] = useState({});
   const [loading, setLoading] = useState(true);
@@ -168,15 +177,20 @@ export function useAttendance(uid, dateStr) {
   }, [uid, dateStr]);
 
   useEffect(() => { load(); }, [load]);
-  const saveAttendance = async (userId, studentId, date, status) => {
-     const db = getFirestore();
-     const docId = `${date}_${studentId}`;
-     await setDoc(
-       doc(db, "users", userId, "attendance", docId),
-       { studentId, date, status, updatedAt: serverTimestamp() },
-       { merge: true }
-     );
-   };
+  const saveAttendance = async (studentId, status) => {
+    if (!uid || !dateStr || !studentId) return;
+    try {
+      await setDoc(
+        doc(db, "users", uid, "attendance", dateStr, "records", String(studentId)),
+        { status, studentId: String(studentId), updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+      await saveFlatAttendance(uid, dateStr, studentId, status);
+    } catch (e) {
+      console.error("Error saving attendance:", e);
+    }
+  };
+
   const saveAllAttendance = async (attendanceMap) => {
     if (!uid || !dateStr) return;
     try {
@@ -191,6 +205,11 @@ export function useAttendance(uid, dateStr) {
         });
       });
       await Promise.all(promises);
+      await Promise.all(
+        Object.entries(attendanceMap).map(([studentId, status]) =>
+          saveFlatAttendance(uid, dateStr, studentId, status),
+        ),
+      );
       alert("Attendance register saved!");
     } catch (e) {
       console.error("Error saving all attendance:", e);
@@ -340,7 +359,9 @@ export function useTimetable(uid) {
         const className = d.id.replace(/-/g, " ");
         map[className] = d.data();
       });
-      setTimetable(map);
+      // Teachers save to settings/timetable, which the portals also read.
+      const shared = await getDoc(userDoc(uid, "settings", "timetable"));
+      setTimetable({ ...map, ...(shared.data() || {}) });
     } catch (e) {
       console.error("Error loading timetable:", e);
     } finally {
@@ -359,6 +380,11 @@ export function useTimetable(uid) {
         ...schedule,
         updatedAt: serverTimestamp(),
       });
+      await setDoc(
+        userDoc(uid, "settings", "timetable"),
+        { [className]: schedule },
+        { merge: true },
+      );
       setTimetable((prev) => ({ ...prev, [className]: schedule }));
     } catch (e) {
       console.error("Error saving timetable:", e);
@@ -366,53 +392,4 @@ export function useTimetable(uid) {
   };
 
   return { timetable, setTimetable, loading, saveTimetable, reload: load };
-}
-
-export async function seedMockData(uid, students, staff, events, homework, notices, timetable) {
-  if (!uid) return;
-
-  try {
-    console.log("Seeding mock data for uid:", uid);
-    for (const s of students) {
-      await addDoc(userCol(uid, "students"), {
-        ...s,
-        createdAt: serverTimestamp(),
-      });
-    }
-    for (const s of staff) {
-      await addDoc(userCol(uid, "staff"), {
-        ...s,
-        createdAt: serverTimestamp(),
-      });
-    }
-    for (const e of events) {
-      await addDoc(userCol(uid, "events"), {
-        ...e,
-        createdAt: serverTimestamp(),
-      });
-    }
-    for (const h of homework) {
-      await addDoc(userCol(uid, "homework"), {
-        ...h,
-        createdAt: serverTimestamp(),
-      });
-    }
-    for (const n of notices) {
-      await addDoc(userCol(uid, "notices"), {
-        ...n,
-        createdAt: serverTimestamp(),
-      });
-    }
-    for (const [className, schedule] of Object.entries(timetable)) {
-      const docId = className.replace(/\s+/g, "-");
-      await setDoc(userDoc(uid, "timetable", docId), {
-        ...schedule,
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    console.log("✅ Mock data seeded successfully");
-  } catch (e) {
-    console.error("Error seeding mock data:", e);
-  }
 }

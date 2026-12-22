@@ -80,7 +80,7 @@ const gradeBg = (g) =>
     g
   ] || T.bg;
 
-// ── Tutorial data — replace videoUrl values with your real hosted URLs ──────
+// ── Tutorial data ───────────────────────────────────────────────────────────
 const TUTORIAL_CATEGORIES = [
   { id: "all", label: "All", emoji: "⭐" },
   { id: "abc", label: "ABCs", emoji: "🔤" },
@@ -89,150 +89,8 @@ const TUTORIAL_CATEGORIES = [
   { id: "colors", label: "Colors", emoji: "🎨" },
 ];
 
-const TUTORIALS = [
-  {
-    id: "t1",
-    cat: "abc",
-    title: "The Alphabet Song",
-    description:
-      "Sing along and learn all 26 letters with fun animations and bright characters.",
-    duration: "3:22",
-    thumbnailEmoji: "🔤",
-    thumbnailBg: "#e8f5ef",
-    thumbnailColor: T.primary,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4", // ← replace with your real URL
-    badge: "ABCs",
-    badgeBg: T.primaryLight,
-    badgeColor: T.primary,
-  },
-  {
-    id: "t2",
-    cat: "abc",
-    title: "Letter A — Apple",
-    description:
-      "Meet the letter A! Learn how it looks, sounds, and words that start with it.",
-    duration: "2:45",
-    thumbnailEmoji: "🍎",
-    thumbnailBg: "#fef2f2",
-    thumbnailColor: T.red,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "ABCs",
-    badgeBg: T.primaryLight,
-    badgeColor: T.primary,
-  },
-  {
-    id: "t3",
-    cat: "abc",
-    title: "Letter B — Balloon",
-    description:
-      "Bounce into the letter B with Bella the bear and her big blue balloons.",
-    duration: "2:51",
-    thumbnailEmoji: "🎈",
-    thumbnailBg: T.blueLight,
-    thumbnailColor: T.blue,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "ABCs",
-    badgeBg: T.primaryLight,
-    badgeColor: T.primary,
-  },
-  {
-    id: "t4",
-    cat: "numbers",
-    title: "Counting 1 to 10",
-    description: "Count colorful fruits and animals from 1 all the way to 10!",
-    duration: "4:10",
-    thumbnailEmoji: "🔢",
-    thumbnailBg: T.purpleLight,
-    thumbnailColor: T.purple,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Numbers",
-    badgeBg: T.purpleLight,
-    badgeColor: T.purple,
-  },
-  {
-    id: "t5",
-    cat: "numbers",
-    title: "Adding With Fingers",
-    description:
-      "Use your fingers to add small numbers together — easy and fun!",
-    duration: "3:50",
-    thumbnailEmoji: "🖐",
-    thumbnailBg: T.accentLight,
-    thumbnailColor: "#b45309",
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Numbers",
-    badgeBg: T.purpleLight,
-    badgeColor: T.purple,
-  },
-  {
-    id: "t6",
-    cat: "shapes",
-    title: "Circles Everywhere!",
-    description: "Spot circles in the real world — wheels, the sun, and more.",
-    duration: "2:30",
-    thumbnailEmoji: "⭕",
-    thumbnailBg: T.tealLight,
-    thumbnailColor: T.teal,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Shapes",
-    badgeBg: T.tealLight,
-    badgeColor: T.teal,
-  },
-  {
-    id: "t7",
-    cat: "shapes",
-    title: "Triangles & Squares",
-    description:
-      "Learn the difference between triangles and squares with fun shape puzzles.",
-    duration: "3:15",
-    thumbnailEmoji: "🔷",
-    thumbnailBg: T.blueLight,
-    thumbnailColor: T.blue,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Shapes",
-    badgeBg: T.tealLight,
-    badgeColor: T.teal,
-  },
-  {
-    id: "t8",
-    cat: "colors",
-    title: "Rainbow of Colors",
-    description:
-      "Discover red, orange, yellow, green, blue, and purple in this rainbow adventure!",
-    duration: "3:40",
-    thumbnailEmoji: "🌈",
-    thumbnailBg: "#faf5ff",
-    thumbnailColor: T.purple,
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Colors",
-    badgeBg: "#faf5ff",
-    badgeColor: T.purple,
-  },
-  {
-    id: "t9",
-    cat: "colors",
-    title: "Mixing Colors",
-    description:
-      "See what happens when you mix red and blue, or yellow and blue. Magic!",
-    duration: "2:55",
-    thumbnailEmoji: "🎨",
-    thumbnailBg: T.accentLight,
-    thumbnailColor: "#b45309",
-    videoUrl:
-      "https://res.cloudinary.com/dbnbuy2kz/video/upload/v1774674458/education_xymj42.mp4",
-    badge: "Colors",
-    badgeBg: "#faf5ff",
-    badgeColor: T.purple,
-  },
-];
+// Add real lessons here (id, cat, title, description, duration, videoUrl).
+const TUTORIALS = [];
 
 export default function ParentPortal() {
   const { portalSlug } = useParams();

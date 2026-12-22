@@ -66,8 +66,8 @@ import {
   useStaff,
   useFees,
   useTimetable,
-  seedMockData,
 } from "./firebaseEducation";
+import { removeSampleData } from "./removeSampleData";
 import {
   NoticeModal,
   HomeworkModal,
@@ -152,245 +152,6 @@ import {
   TreePine,
   Blocks,
 } from "lucide-react";
-
-// ─── MOCK DATA (seed only — real data comes from Firebase) ────────────────────
-const MOCK_STUDENTS = [
-  {
-    id: "mock1",
-    name: "Amara Dlamini",
-    grade: "Grade 2",
-    age: 7,
-    parent: "Nomvula Dlamini",
-    phone: "071 234 5678",
-    email: "nomvula@email.com",
-    fees: { paid: 1200, total: 1500, status: "partial" },
-    photo: null,
-  },
-];
-
-const MOCK_STAFF = [
-  {
-    id: "smock1",
-    name: "Mrs. Sarah Johnson",
-    role: "Grade 1 Teacher",
-    subject: "Foundation Phase",
-    phone: "082 111 2222",
-    email: "sarah@school.com",
-    status: "present",
-    classes: ["Grade 1", "Grade 2"],
-  },
-];
-
-const MOCK_EVENTS = [
-  {
-    id: "emock1",
-    title: "Sports Day",
-    date: "2026-03-15",
-    time: "08:00",
-    type: "event",
-    color: "emerald",
-    description: "Annual inter-house sports competition",
-  },
-];
-
-const MOCK_TIMETABLE = {
-  "Grade R": {
-    Monday: [
-      "Circle Time",
-      "Phonics",
-      "Snack",
-      "Art & Craft",
-      "Free Play",
-      "Story Time",
-    ],
-    Tuesday: [
-      "Circle Time",
-      "Numbers",
-      "Snack",
-      "Music",
-      "Free Play",
-      "Story Time",
-    ],
-    Wednesday: [
-      "Circle Time",
-      "Phonics",
-      "Snack",
-      "PE/Movement",
-      "Free Play",
-      "Story Time",
-    ],
-    Thursday: [
-      "Circle Time",
-      "Numbers",
-      "Snack",
-      "Art & Craft",
-      "Free Play",
-      "Story Time",
-    ],
-    Friday: [
-      "Circle Time",
-      "Show & Tell",
-      "Snack",
-      "Music",
-      "Free Play",
-      "Goodbye Circle",
-    ],
-  },
-  "Grade 1": {
-    Monday: [
-      "English",
-      "Maths",
-      "Break",
-      "Life Skills",
-      "Afrikaans",
-      "Reading",
-    ],
-    Tuesday: ["Maths", "English", "Break", "Natural Science", "Art", "Phonics"],
-    Wednesday: ["English", "Maths", "Break", "PE", "Afrikaans", "Library"],
-    Thursday: [
-      "Maths",
-      "Life Skills",
-      "Break",
-      "English",
-      "Natural Science",
-      "Reading",
-    ],
-    Friday: ["English", "Maths", "Break", "Music", "Show & Tell", "Pack Up"],
-  },
-  "Grade 2": {
-    Monday: [
-      "English",
-      "Maths",
-      "Break",
-      "Life Skills",
-      "Afrikaans",
-      "Reading",
-    ],
-    Tuesday: [
-      "Maths",
-      "English",
-      "Break",
-      "Natural Science",
-      "Art",
-      "Social Studies",
-    ],
-    Wednesday: ["English", "Maths", "Break", "PE", "Afrikaans", "Library"],
-    Thursday: [
-      "Maths",
-      "Social Studies",
-      "Break",
-      "English",
-      "Natural Science",
-      "Reading",
-    ],
-    Friday: [
-      "English",
-      "Maths",
-      "Break",
-      "Music",
-      "Creative Writing",
-      "Pack Up",
-    ],
-  },
-  "Grade 3": {
-    Monday: [
-      "English",
-      "Maths",
-      "Break",
-      "Life Skills",
-      "Afrikaans",
-      "Reading",
-    ],
-    Tuesday: [
-      "Maths",
-      "English",
-      "Break",
-      "Natural Science",
-      "Technology",
-      "Social Studies",
-    ],
-    Wednesday: ["English", "Maths", "Break", "PE", "Afrikaans", "Library"],
-    Thursday: [
-      "Maths",
-      "Social Studies",
-      "Break",
-      "English",
-      "Natural Science",
-      "Reading",
-    ],
-    Friday: [
-      "English",
-      "Maths",
-      "Break",
-      "Music",
-      "Creative Project",
-      "Pack Up",
-    ],
-  },
-};
-
-const MOCK_HOMEWORK = [
-  {
-    id: "hw1",
-    subject: "Maths",
-    grade: "Grade 2",
-    title: "Addition worksheet pg 14",
-    dueDate: "2026-03-07",
-    assignedBy: "Mr. Nkosi",
-    priority: "medium",
-  },
-  {
-    id: "hw2",
-    subject: "English",
-    grade: "Grade 1",
-    title: "Read pages 10-12 of reader",
-    dueDate: "2026-03-07",
-    assignedBy: "Mrs. Johnson",
-    priority: "low",
-  },
-  {
-    id: "hw3",
-    subject: "Natural Science",
-    grade: "Grade 3",
-    title: "Draw the life cycle of a frog",
-    dueDate: "2026-03-10",
-    assignedBy: "Mrs. Olivier",
-    priority: "high",
-  },
-];
-
-const MOCK_NOTICES = [
-  {
-    id: "n1",
-    title: "School closed on Friday 21 March",
-    type: "important",
-    date: "2026-03-06",
-    recipient: "All Parents",
-    message:
-      "Please note that school will be closed on Human Rights Day, Friday 21 March 2026.",
-    read: false,
-  },
-  {
-    id: "n2",
-    title: "Sports Day permission slip",
-    type: "action",
-    date: "2026-03-05",
-    recipient: "All Parents",
-    message:
-      "Please return the attached permission slip and R50 participation fee by Wednesday 12 March.",
-    read: false,
-  },
-  {
-    id: "n3",
-    title: "Reminder: Fee payment due",
-    type: "fee",
-    date: "2026-03-04",
-    recipient: "Selected Parents",
-    message:
-      "This is a friendly reminder that Term 1 school fees are due by 7 March 2026.",
-    read: true,
-  },
-];
 
 const TIME_SLOTS = ["08:00", "09:00", "10:00", "10:30", "11:30", "12:30"];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -492,16 +253,16 @@ const EducationDashboard = () => {
   });
 
   // ── Firebase hooks (real data) ───────────────────────────────────────────────
-  const { notices, setNotices, saveNotice, markNoticeRead, deleteNotice } =
+  const { notices, setNotices, saveNotice, markNoticeRead, deleteNotice, reload: reloadNotices } =
     useNotices(user?.uid);
-  const { homework, setHomework, saveHomework, deleteHomework } = useHomework(
+  const { homework, setHomework, saveHomework, deleteHomework, reload: reloadHomework } = useHomework(
     user?.uid,
   );
   const { attendance, setAttendance, saveAttendance, saveAllAttendance } =
     useAttendance(user?.uid, todayISO);
-  const { events, saveEvent, deleteEvent } = useEvents(user?.uid);
-  const { staff, updateStaff, saveStaff, deleteStaff } = useStaff(user?.uid);
-  const { timetable, saveTimetable } = useTimetable(user?.uid);
+  const { events, saveEvent, deleteEvent, reload: reloadEvents } = useEvents(user?.uid);
+  const { staff, updateStaff, saveStaff, deleteStaff, reload: reloadStaff } = useStaff(user?.uid);
+  const { timetable, saveTimetable, reload: reloadTimetable } = useTimetable(user?.uid);
   const {
     students: feeStudents,
     totalFees,
@@ -538,23 +299,19 @@ const EducationDashboard = () => {
   const [reportNumber, setReportNumber] = useState("");
   const [savedReports, setSavedReports] = useState([]);
   const [showReportsList, setShowReportsList] = useState(false);
-  const [studentName, setStudentName] = useState("John Smith");
-  const [studentId, setStudentId] = useState("STU-2026-001");
-  const [gradeLevel, setGradeLevel] = useState("Grade 3");
-  const [dateOfBirth, setDateOfBirth] = useState("2015-03-15");
-  const [parentName, setParentName] = useState("Mary Smith");
-  const [parentEmail, setParentEmail] = useState("mary.smith@email.com");
-  const [parentPhone, setParentPhone] = useState("082 123 4567");
-  const [parentAddress, setParentAddress] = useState(
-    "123 Main Street, Johannesburg, 2001",
-  );
+  const [studentName, setStudentName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [gradeLevel, setGradeLevel] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [parentName, setParentName] = useState("");
+  const [parentEmail, setParentEmail] = useState("");
+  const [parentPhone, setParentPhone] = useState("");
+  const [parentAddress, setParentAddress] = useState("");
   const [term, setTerm] = useState("Term 1");
   const [academicYear, setAcademicYear] = useState("2026");
-  const [teacherComments, setTeacherComments] = useState(
-    "John is a hardworking student.",
-  );
-  const [attendanceDays, setAttendanceDays] = useState("65");
-  const [attendancePresent, setAttendancePresent] = useState("63");
+  const [teacherComments, setTeacherComments] = useState("");
+  const [attendanceDays, setAttendanceDays] = useState("");
+  const [attendancePresent, setAttendancePresent] = useState("");
   const [subjects, setSubjects] = useState([]);
   const [newSubject, setNewSubject] = useState({
     name: "",
@@ -593,13 +350,13 @@ const EducationDashboard = () => {
 
   // ── Business info ────────────────────────────────────────────────────────────
   const [businessInfo, setBusinessInfo] = useState({
-    businessName: "SUNSHINE PRIMARY SCHOOL",
-    addressLine1: "45 EDUCATION AVENUE",
-    city: "JOHANNESBURG",
-    postalCode: "2196",
-    primaryPhone: "011 234 5678",
+    businessName: "",
+    addressLine1: "",
+    city: "",
+    postalCode: "",
+    primaryPhone: "",
     logoUrl: "",
-    principalName: "Mrs. Zoey Mor",
+    principalName: "",
   });
 
   // ── Derived counts ───────────────────────────────────────────────────────────
@@ -628,27 +385,26 @@ const EducationDashboard = () => {
   ];
   // ── Effects ──────────────────────────────────────────────────────────────────
 
-  // Seed mock data once for new education users
+  // One-time removal of the old sample records
   useEffect(() => {
-    const seedIfNew = async () => {
+    const cleanUpSamples = async () => {
       if (!user?.uid) return;
-      const userDocRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userDocRef);
-      const data = snap.data();
-      if (data?.dashboardType === "education" && !data?.seeded) {
-        await seedMockData(
-          user.uid,
-          MOCK_STUDENTS,
-          MOCK_STAFF,
-          MOCK_EVENTS,
-          MOCK_HOMEWORK,
-          MOCK_NOTICES,
-          MOCK_TIMETABLE,
-        );
-        await setDoc(userDocRef, { seeded: true }, { merge: true });
+      try {
+        const userDocRef = doc(db, "users", user.uid);
+        const data = (await getDoc(userDocRef)).data();
+        if (!data?.seeded || data?.sampleRemoved) return;
+        await removeSampleData(user.uid);
+        await setDoc(userDocRef, { sampleRemoved: true }, { merge: true });
+        reloadNotices();
+        reloadHomework();
+        reloadEvents();
+        reloadStaff();
+        reloadTimetable();
+      } catch (e) {
+        console.error("Sample data cleanup failed:", e);
       }
     };
-    seedIfNew();
+    cleanUpSamples();
   }, [user?.uid]);
 
   // Load school/business info
@@ -795,10 +551,12 @@ const EducationDashboard = () => {
     attendance: {
       days: Number(attendanceDays),
       present: Number(attendancePresent),
-      percentage: (
-        (Number(attendancePresent) / Number(attendanceDays)) *
-        100
-      ).toFixed(1),
+      percentage: Number(attendanceDays)
+        ? (
+            (Number(attendancePresent) / Number(attendanceDays)) *
+            100
+          ).toFixed(1)
+        : "0.0",
     },
     teacherComments,
     createdAt: serverTimestamp(),
@@ -1033,6 +791,7 @@ const EducationDashboard = () => {
           {/* HOME */}
           {activeView === "home" && (
             <HomeView
+              timetable={timetable}
               dayName={dayName}
               presentCount={presentCount}
               absentCount={absentCount}
@@ -1083,6 +842,7 @@ const EducationDashboard = () => {
           {/* TIMETABLE */}
           {activeView === "timetable" && (
             <TimetableView
+              timetables={timetable}
               selectedClass={selectedClass}
               setSelectedClass={setSelectedClass}
               selectedDay={selectedDay}
@@ -1749,6 +1509,7 @@ const StudentsView = ({
 // HOME VIEW
 // ═══════════════════════════════════════════════════════════════════════════════
 const HomeView = ({
+  timetable,
   dayName,
   presentCount,
   absentCount,
@@ -1820,6 +1581,10 @@ const HomeView = ({
         </div>
       </div>
     </div>
+  );
+
+  const scheduleClass = CLASSES.find((c) =>
+    timetable?.[c]?.[dayName]?.some(Boolean),
   );
 
   return (
@@ -2145,8 +1910,13 @@ const HomeView = ({
             </button>
           </div>
           <div className="space-y-1">
-            {TIME_SLOTS.slice(0, 4).map((time, i) => {
-              const subject = MOCK_TIMETABLE["Grade 2"]?.[dayName]?.[i] || "—";
+            {!scheduleClass ? (
+              <div style={{ fontSize: 13, color: "#94a3b8" }}>
+                No lessons saved for today yet.
+              </div>
+            ) : (
+              TIME_SLOTS.slice(0, 4).map((time, i) => {
+              const subject = timetable[scheduleClass]?.[dayName]?.[i] || "—";
               const Icon = SUBJECT_ICONS[subject] || BookOpen;
               return (
                 <div
@@ -2194,11 +1964,12 @@ const HomeView = ({
                       color: "#94a3b8",
                     }}
                   >
-                    Grade 2
+                    {scheduleClass}
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
 
@@ -2654,6 +2425,7 @@ const AttendanceView = ({
 // TIMETABLE VIEW
 // ═══════════════════════════════════════════════════════════════════════════════
 const TimetableView = ({
+  timetables,
   selectedClass,
   setSelectedClass,
   selectedDay,
@@ -2687,7 +2459,7 @@ const TimetableView = ({
     "Creative Writing": "#fefce8",
     "Creative Project": "#fdf4ff",
   };
-  const timetable = MOCK_TIMETABLE[selectedClass] || {};
+  const timetable = timetables?.[selectedClass] || {};
 
   return (
     <div className="space-y-5">

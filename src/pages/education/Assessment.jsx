@@ -1,4 +1,13 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  setDoc,
+} from "firebase/firestore";
+import { db } from "../../firebase";
+import { useAuth } from "../../contexts/AuthContext";
 import {
   Plus,
   X,
@@ -96,82 +105,6 @@ const getBg = (pct) => {
   if (pct >= 40) return "#ffedd5";
   return "#fee2e2";
 };
-
-// ─── SEED DATA ────────────────────────────────────────────────────────────────
-const SEED_ASSESSMENTS = [
-  {
-    id: 1,
-    title: "Term 1 Maths Test",
-    subject: "Mathematics",
-    grade: "Grade 3",
-    type: "Test",
-    term: "Term 1",
-    date: "2026-02-14",
-    totalMarks: 50,
-    status: "graded",
-    results: [
-      { studentId: 1, studentName: "Amara Dlamini", mark: 44 },
-      { studentId: 2, studentName: "Lwazi Mokoena", mark: 38 },
-      { studentId: 3, studentName: "Zara Patel", mark: 47 },
-      { studentId: 4, studentName: "Ethan van Wyk", mark: 31 },
-      { studentId: 5, studentName: "Nandi Zulu", mark: 42 },
-      { studentId: 6, studentName: "Sipho Ndlovu", mark: 29 },
-    ],
-  },
-  {
-    id: 2,
-    title: "Reading Comprehension",
-    subject: "Home Language",
-    grade: "Grade 2",
-    type: "Assignment",
-    term: "Term 1",
-    date: "2026-02-20",
-    totalMarks: 30,
-    status: "graded",
-    results: [
-      { studentId: 7, studentName: "Leila Joubert", mark: 27 },
-      { studentId: 8, studentName: "Ayanda Khumalo", mark: 21 },
-      { studentId: 9, studentName: "Finn Botha", mark: 25 },
-      { studentId: 10, studentName: "Priya Naidoo", mark: 28 },
-      { studentId: 11, studentName: "Thabo Sithole", mark: 18 },
-    ],
-  },
-  {
-    id: 3,
-    title: "Life Skills Project",
-    subject: "Life Skills",
-    grade: "Grade 1",
-    type: "Project",
-    term: "Term 1",
-    date: "2026-03-05",
-    totalMarks: 40,
-    status: "pending",
-    results: [
-      { studentId: 12, studentName: "Aria Smit", mark: null },
-      { studentId: 13, studentName: "Bongani Dube", mark: null },
-      { studentId: 14, studentName: "Cara Ferreira", mark: null },
-    ],
-  },
-  {
-    id: 4,
-    title: "Science Investigation",
-    subject: "Natural Sciences",
-    grade: "Grade 3",
-    type: "Practical",
-    term: "Term 1",
-    date: "2026-03-10",
-    totalMarks: 60,
-    status: "graded",
-    results: [
-      { studentId: 1, studentName: "Amara Dlamini", mark: 55 },
-      { studentId: 2, studentName: "Lwazi Mokoena", mark: 49 },
-      { studentId: 3, studentName: "Zara Patel", mark: 58 },
-      { studentId: 4, studentName: "Ethan van Wyk", mark: 41 },
-      { studentId: 5, studentName: "Nandi Zulu", mark: 52 },
-      { studentId: 6, studentName: "Sipho Ndlovu", mark: 36 },
-    ],
-  },
-];
 
 // ─── MINI COMPONENTS ─────────────────────────────────────────────────────────
 
@@ -1353,7 +1286,33 @@ function AssessmentDetail({ assessment, onEdit, onClose }) {
 
 // ─── MAIN ASSESSMENT VIEW ─────────────────────────────────────────────────────
 export default function Assessment() {
-  const [assessments, setAssessments] = useState(SEED_ASSESSMENTS);
+  const { user } = useAuth();
+  const [assessments, setAssessments] = useState([]);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    return onSnapshot(
+      collection(db, "users", user.uid, "assessments"),
+      (snap) =>
+        setAssessments(
+          snap.docs.map((d) => d.data()).sort((a, b) => b.id - a.id),
+        ),
+      (e) => console.error("Error loading assessments:", e),
+    );
+  }, [user?.uid]);
+
+  const saveAssessment = async (data) => {
+    if (!user?.uid) return;
+    try {
+      await setDoc(
+        doc(db, "users", user.uid, "assessments", String(data.id)),
+        data,
+      );
+    } catch (e) {
+      console.error("Error saving assessment:", e);
+      window.alert("Could not save the assessment. Please try again.");
+    }
+  };
   const [showNew, setShowNew] = useState(false);
   const [grading, setGrading] = useState(null); // assessment being graded
   const [viewing, setViewing] = useState(null); // assessment being viewed
@@ -1407,16 +1366,14 @@ export default function Assessment() {
     [assessments, filterGrade, filterTerm, filterStatus, filterType, search],
   );
 
-  const handleSaveNew = (data) => setAssessments((prev) => [data, ...prev]);
-
-  const handleSaveGrades = (updated) =>
-    setAssessments((prev) =>
-      prev.map((a) => (a.id === updated.id ? updated : a)),
-    );
+  const handleSaveNew = saveAssessment;
+  const handleSaveGrades = saveAssessment;
 
   const handleDelete = (id) => {
     if (!window.confirm("Delete this assessment?")) return;
-    setAssessments((prev) => prev.filter((a) => a.id !== id));
+    deleteDoc(doc(db, "users", user.uid, "assessments", String(id))).catch((e) =>
+      console.error("Error deleting assessment:", e),
+    );
   };
 
   // Per-subject analytics
@@ -1493,7 +1450,6 @@ export default function Assessment() {
           sub="across all subjects"
           color="#0ea5e9"
           icon={BarChart2}
-          trend={3}
         />
         <StatCard
           label="Pass Rate"
@@ -1501,7 +1457,6 @@ export default function Assessment() {
           sub={`${passCount} of ${totalStudentResults.length} results`}
           color="#10b981"
           icon={Award}
-          trend={-2}
         />
         <StatCard
           label="Pending Grading"

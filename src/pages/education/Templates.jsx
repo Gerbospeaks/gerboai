@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase";
 
 import { useCurrency, resolveCurrency, formatMoney, convert } from "../../contexts/CurrencyContext";
 import {
@@ -46,7 +48,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 ───────────────────────────────────────────── */
 
 // 1. RAINBOW STAR — General Achievement
-export const RainbowStarSVG = ({ grade = "Grade R" }) => (
+export const RainbowStarSVG = ({ grade = "Grade R", schoolName = "" }) => (
   <svg
     viewBox="0 0 595 842"
     xmlns="http://www.w3.org/2000/svg"
@@ -156,7 +158,7 @@ export const RainbowStarSVG = ({ grade = "Grade R" }) => (
       fontFamily="Georgia, serif"
       letterSpacing="3"
     >
-      SUNSHINE CRÈCHE &amp; PRIMARY
+      {schoolName.toUpperCase()}
     </text>
     <text
       x="297"
@@ -3190,6 +3192,15 @@ function GradeSelector({ value, onChange, className = "" }) {
    MAIN COMPONENT
 ───────────────────────────────────────────── */
 export default function Templates({ user }) {
+  const [schoolName, setSchoolName] = useState("");
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    getDoc(doc(db, "users", user.uid, "settings", "businessInfo"))
+      .then((snap) => setSchoolName(snap.data()?.businessName || ""))
+      .catch((e) => console.error("Error loading school name:", e));
+  }, [user?.uid]);
+
   const [owned, setOwned] = useState(["rainbow_star"]);
   const [category, setCategory] = useState("all");
   const [preview, setPreview] = useState(null);
@@ -3416,7 +3427,7 @@ export default function Templates({ user }) {
                   style={{ height: 180 }}
                 >
                   <div className="w-full h-full p-2">
-                    <cert.SVGPreview grade={grade} />
+                    <cert.SVGPreview grade={grade} schoolName={schoolName} />
                   </div>
                   {!isOwned && cert.isPremium && (
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end justify-center pb-3 pointer-events-none">
@@ -3603,7 +3614,7 @@ export default function Templates({ user }) {
               <div className="w-full max-w-xs bg-white rounded-2xl shadow-xl overflow-hidden">
                 {(() => {
                   const P = CERTIFICATES[preview].SVGPreview;
-                  return <P grade={previewGrade} />;
+                  return <P grade={previewGrade} schoolName={schoolName} />;
                 })()}
               </div>
             </div>
