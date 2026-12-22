@@ -143,6 +143,15 @@ export function NoticeModal({ open, onClose, onSave }) {
                 "Grade 1 Parents",
                 "Grade 2 Parents",
                 "Grade 3 Parents",
+                "Grade 4 Parents",
+                "Grade 5 Parents",
+                "Grade 6 Parents",
+                "Grade 7 Parents",
+                "Grade 8 Parents",
+                "Grade 9 Parents",
+                "Grade 10 Parents",
+                "Grade 11 Parents",
+                "Grade 12 Parents",
                 "Selected Parents",
               ].map((r) => (
                 <option key={r}>{r}</option>
@@ -292,7 +301,7 @@ export function HomeworkModal({ open, onClose, onSave }) {
                 value={form.grade}
                 onChange={(e) => set("grade", e.target.value)}
               >
-                {["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3"].map(
+                {["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"].map(
                   (g) => (
                     <option key={g}>{g}</option>
                   ),
@@ -938,6 +947,15 @@ export function StaffModal({ open, onClose, onSave, initial }) {
                 <option value="Grade 1">Grade 1</option>
                 <option value="Grade 2">Grade 2</option>
                 <option value="Grade 3">Grade 3</option>
+                <option value="Grade 4">Grade 4</option>
+                <option value="Grade 5">Grade 5</option>
+                <option value="Grade 6">Grade 6</option>
+                <option value="Grade 7">Grade 7</option>
+                <option value="Grade 8">Grade 8</option>
+                <option value="Grade 9">Grade 9</option>
+                <option value="Grade 10">Grade 10</option>
+                <option value="Grade 11">Grade 11</option>
+                <option value="Grade 12">Grade 12</option>
               </select>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1147,7 +1165,7 @@ export function StudentModal({ open, onClose, onSave, initial }) {
                 value={form.grade}
                 onChange={(e) => set("grade", e.target.value)}
               >
-                {["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3"].map(
+                {["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"].map(
                   (g) => (
                     <option key={g}>{g}</option>
                   ),
@@ -1293,7 +1311,7 @@ export function TimetableModal({
 }) {
   const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   const TIME_SLOTS = ["08:00", "09:00", "10:00", "10:30", "11:30", "12:30"];
-  const CLASSES = ["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3"];
+  const CLASSES = ["Grade R", "Grade 0", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"];
 
   const [selectedClass, setSelectedClass] = useState(initialClass || "Grade 1");
   const [saving, setSaving] = useState(false);

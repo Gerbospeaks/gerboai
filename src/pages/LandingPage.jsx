@@ -404,13 +404,13 @@ const dashCss = `
   .gd-card { border-radius:12px; padding:30px 32px; margin-bottom:14px; box-shadow:0 2px 8px rgba(30,41,59,.08); }
   .gd-hero { background:var(--purple); color:#fff; display:grid; grid-template-columns:1.05fr .95fr; gap:24px; align-items:center; overflow:hidden; }
   .gd-hero h1 { color:#fff; font-size:clamp(1.8rem,3.2vw,2.6rem); margin:0 0 14px; }
-  .gd-hero h1 em { font-style:normal; background:rgba(255,255,255,.2); border-radius:10px; padding:0 10px; }
+  .gd-hero h1 em { font-style:italic; color: #a75508; border-radius:10px; padding:0 10px; }
   .gd-hero p { font-size:13.5px; line-height:1.65; margin:0 0 22px; color:rgba(255,255,255,.9); max-width:380px; }
   .gd-hero-art { min-width:0; display:flex; justify-content:center; }
   .gd-btn-white { background:#fff; color:var(--ink); border:none; border-radius:8px; padding:12px 24px; font:600 13px 'Poppins',sans-serif; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.12); transition:transform .15s; }
   .gd-btn-white:hover { transform:translateY(-1px); }
   .gd-badges { display:flex; gap:10px; align-items:center; margin-top:20px; flex-wrap:wrap; }
-  .gd-badges img { height:44px; width:auto; display:block; }
+  .gd-badges img { height:84px; width:auto; display:block; }
 
   .gd-main .lp-section { padding:0; margin-bottom:14px; }
   .gd-main .lp-section-inner { max-width:none; background:#fff; border-radius:12px; padding:30px 28px; box-shadow:0 2px 8px rgba(30,41,59,.08); }
@@ -506,7 +506,12 @@ const SIDE = [
     items: [
       { id: "features", icon: "⚡", label: "Features", type: "scroll" },
       { id: "ai-invoicing", icon: "✨", label: "AI Invoicing", type: "scroll" },
-      { id: "call-answering", icon: "📞", label: "Call Answering", type: "scroll" },
+      {
+        id: "call-answering",
+        icon: "📞",
+        label: "Call Answering",
+        type: "scroll",
+      },
       { id: "pricing", icon: "💳", label: "Pricing", type: "scroll" },
     ],
   },
@@ -595,8 +600,14 @@ const LandingPage = () => {
       const container = document.getElementById("vapi-widget-container");
       if (container && !container.querySelector("vapi-widget")) {
         const widget = document.createElement("vapi-widget");
-        widget.setAttribute("public-key", "6fbcc6b2-c19e-4f0a-b3fb-dac4a5a4f377");
-        widget.setAttribute("assistant-id", "7e49f9c1-b56a-4892-8c1f-28de1bb0428c");
+        widget.setAttribute(
+          "public-key",
+          "6fbcc6b2-c19e-4f0a-b3fb-dac4a5a4f377",
+        );
+        widget.setAttribute(
+          "assistant-id",
+          "7e49f9c1-b56a-4892-8c1f-28de1bb0428c",
+        );
         widget.setAttribute("mode", "chat");
         widget.setAttribute("theme", "dark");
         widget.setAttribute("base-bg-color", "#002c7e");
@@ -604,7 +615,10 @@ const LandingPage = () => {
         widget.setAttribute("position", "bottom-right");
         widget.setAttribute("title", "Gerbo Assistant");
         widget.setAttribute("label", "");
-        widget.setAttribute("chat-first-message", "Hey, How can I help you today?");
+        widget.setAttribute(
+          "chat-first-message",
+          "Hey, How can I help you today?",
+        );
         widget.setAttribute("consent-required", "false");
         container.appendChild(widget);
       }
@@ -625,11 +639,36 @@ const LandingPage = () => {
   }, []);
 
   const bottomTabs = [
-    { id: "home", label: "Home", action: () => window.scrollTo({ top: 0, behavior: "smooth" }), d: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
-    { id: "features", label: "Features", action: () => scrollTo("features"), d: "M13 10V3L4 14h7v7l9-11h-7z" },
-    { id: "pricing", label: "Pricing", action: () => scrollTo("pricing"), d: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
-    { id: "faq", label: "FAQ", action: () => openModal("faq"), d: "M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
-    { id: "start", label: "Start", action: () => open("register"), d: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" },
+    {
+      id: "home",
+      label: "Home",
+      action: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+      d: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+    },
+    {
+      id: "features",
+      label: "Features",
+      action: () => scrollTo("features"),
+      d: "M13 10V3L4 14h7v7l9-11h-7z",
+    },
+    {
+      id: "pricing",
+      label: "Pricing",
+      action: () => scrollTo("pricing"),
+      d: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+    },
+    {
+      id: "faq",
+      label: "FAQ",
+      action: () => openModal("faq"),
+      d: "M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+    },
+    {
+      id: "start",
+      label: "Start",
+      action: () => open("register"),
+      d: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+    },
   ];
 
   const q = TESTIMONIALS[quote];
@@ -646,15 +685,27 @@ const LandingPage = () => {
         />
         <link rel="canonical" href="https://gerboai.com/" />
         <meta property="og:site_name" content="GerboAI" />
-        <meta property="og:title" content="GerboAI — Business Management Software for 26 Industries" />
-        <meta property="og:description" content="Invoicing, quotes, scheduling and client management — one platform built for every trade. Start free, no credit card required." />
+        <meta
+          property="og:title"
+          content="GerboAI — Business Management Software for 26 Industries"
+        />
+        <meta
+          property="og:description"
+          content="Invoicing, quotes, scheduling and client management — one platform built for every trade. Start free, no credit card required."
+        />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://gerboai.com/" />
         <meta property="og:image" content="https://gerboai.com/og-image.jpg" />
         <meta property="og:locale" content="en_ZA" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="GerboAI — Business Management Software for 26 Industries" />
-        <meta name="twitter:description" content="Invoicing, quotes, scheduling and client management — one platform built for every trade." />
+        <meta
+          name="twitter:title"
+          content="GerboAI — Business Management Software for 26 Industries"
+        />
+        <meta
+          name="twitter:description"
+          content="Invoicing, quotes, scheduling and client management — one platform built for every trade."
+        />
         <meta name="twitter:image" content="https://gerboai.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
@@ -665,7 +716,11 @@ const LandingPage = () => {
             operatingSystem: "Web",
             url: "https://gerboai.com/",
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-            aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", ratingCount: "10000" },
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              ratingCount: "10000",
+            },
           })}
         </script>
         <script type="application/ld+json">
@@ -688,30 +743,59 @@ const LandingPage = () => {
           {/* ── Mobile top bar + drawer ── */}
           <div className="gd-top">
             <img src={logo} alt="GerboAI" />
-            <button className="lp-hamburger" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+            <button
+              className="lp-hamburger"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
               <Menu size={22} />
             </button>
           </div>
-          {mobileOpen && <div className="lp-drawer-overlay" onClick={() => setMobileOpen(false)} />}
+          {mobileOpen && (
+            <div
+              className="lp-drawer-overlay"
+              onClick={() => setMobileOpen(false)}
+            />
+          )}
           <div className={`lp-drawer${mobileOpen ? " open" : ""}`}>
-            <button className="lp-drawer-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+            <button
+              className="lp-drawer-close"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close menu"
+            >
               <X size={20} />
             </button>
             <div className="lp-drawer-links">
               {NAV.map((n) => (
-                <button key={n.id} onClick={() => handleNav(n)}>{n.label}</button>
+                <button key={n.id} onClick={() => handleNav(n)}>
+                  {n.label}
+                </button>
               ))}
             </div>
             <div className="lp-drawer-ctas">
-              <button className="lp-btn lp-btn-light lp-btn-block" onClick={() => open("login")}>Login</button>
-              <button className="lp-btn lp-btn-dark lp-btn-block" onClick={() => open("register")}>Start free</button>
+              <button
+                className="lp-btn lp-btn-light lp-btn-block"
+                onClick={() => open("login")}
+              >
+                Login
+              </button>
+              <button
+                className="lp-btn lp-btn-dark lp-btn-block"
+                onClick={() => open("register")}
+              >
+                Start free
+              </button>
             </div>
           </div>
 
           <div className="gd-frame">
             {/* ── Sidebar ── */}
             <aside className="gd-side">
-              <img src={logo} alt="GerboAI" style={{ width: 130, maxWidth: "100%" }} />
+              <img
+                src={logo}
+                alt="GerboAI"
+                style={{ width: 130, maxWidth: "100%" }}
+              />
               {SIDE.map((g) => (
                 <div key={g.title}>
                   <p className="gd-group">{g.title}</p>
@@ -730,7 +814,9 @@ const LandingPage = () => {
               <div className="gd-promo">
                 <div style={{ fontSize: 30 }}>🧑🏽‍💼</div>
                 <p>Questions? Book a quick 30-minute demo.</p>
-                <button className="gd-link" onClick={openCalendly}>Talk to sales ›</button>
+                <button className="gd-link" onClick={openCalendly}>
+                  Talk to sales ›
+                </button>
               </div>
             </aside>
 
@@ -738,12 +824,19 @@ const LandingPage = () => {
             <main className="gd-main">
               <header className="gd-card gd-hero">
                 <div>
-                  <h1>Business Operations, made <em>Simple</em></h1>
+                  <h1>
+                    Business Operations, made <em>Simple</em>
+                  </h1>
                   <p>
                     Invoices, quotes, bookings and reports for every trade — one
                     simple platform to run your business.
                   </p>
-                  <button className="gd-btn-white" onClick={() => open("register")}>Start free</button>
+                  <button
+                    className="gd-btn-white"
+                    onClick={() => open("register")}
+                  >
+                    Start free
+                  </button>
                   <div className="gd-badges">
                     <a
                       href="https://play.google.com/store/apps/details?id=com.gerboai.invoice&pcampaignid=web_share"
@@ -759,11 +852,17 @@ const LandingPage = () => {
                       rel="noopener noreferrer"
                       aria-label="Download GerboAI on the App Store"
                     >
-                      <img src={appStore} alt="Download GerboAI on the App Store" />
+                      <img
+                        src={appStore}
+                        alt="Download GerboAI on the App Store"
+                      />
                     </a>
                   </div>
                 </div>
-                <div className="gd-hero-art" aria-label="GerboAI assistant preview">
+                <div
+                  className="gd-hero-art"
+                  aria-label="GerboAI assistant preview"
+                >
                   <HeroInvoiceOverlay />
                 </div>
               </header>
@@ -772,7 +871,10 @@ const LandingPage = () => {
                 <div className="lp-section-inner">
                   <div className="lp-section-head center">
                     <h2>Everything you need to run your business</h2>
-                    <p>Powerful tools that streamline your billing and help you get paid faster.</p>
+                    <p>
+                      Powerful tools that streamline your billing and help you
+                      get paid faster.
+                    </p>
                   </div>
                   <div className="lp-cards">
                     {FEATURES.map((f) => (
@@ -791,9 +893,9 @@ const LandingPage = () => {
                   <div className="lp-section-head center">
                     <h2>Invoice in 10 seconds. Just say what you did.</h2>
                     <p>
-                      No forms and no typing line by line. Describe the job in one
-                      sentence and GerboAI AI builds the invoice, quote or purchase
-                      order for you.
+                      No forms and no typing line by line. Describe the job in
+                      one sentence and GerboAI AI builds the invoice, quote or
+                      purchase order for you.
                     </p>
                   </div>
                   <div className="ai-layout">
@@ -807,7 +909,10 @@ const LandingPage = () => {
                         </div>
                       ))}
                       <div className="lp-cta-btns">
-                        <button className="lp-btn lp-btn-dark lp-btn-lg" onClick={() => open("register")}>
+                        <button
+                          className="lp-btn lp-btn-dark lp-btn-lg"
+                          onClick={() => open("register")}
+                        >
                           Try AI invoicing free <ArrowRight size={16} />
                         </button>
                       </div>
@@ -827,31 +932,49 @@ const LandingPage = () => {
                 <div className="lp-section-inner">
                   <div className="lp-section-head center">
                     <h2>Simple, transparent pricing</h2>
-                    <p>Choose the plan that's right for you. All plans include a 14-day free trial.</p>
+                    <p>
+                      Choose the plan that's right for you. All plans include a
+                      14-day free trial.
+                    </p>
                     {!currencyLoading && (
                       <span className="lp-currency-badge">
-                        Prices shown in <strong>{showUSD ? "USD" : currencyCode}</strong>
+                        Prices shown in{" "}
+                        <strong>{showUSD ? "USD" : currencyCode}</strong>
                         {countryName ? ` · ${countryName}` : ""}
                       </span>
                     )}
                   </div>
                   <div className="lp-plans">
                     {PLANS.map((plan) => (
-                      <div key={plan.name} className={`lp-plan${plan.popular ? " popular" : ""}`}>
-                        {plan.popular && <div className="lp-plan-badge">Most popular</div>}
+                      <div
+                        key={plan.name}
+                        className={`lp-plan${plan.popular ? " popular" : ""}`}
+                      >
+                        {plan.popular && (
+                          <div className="lp-plan-badge">Most popular</div>
+                        )}
                         <div className="lp-plan-name">{plan.name}</div>
                         <div className="lp-plan-price">
-                          {currencyLoading ? <span className="lp-price-skeleton" /> : localPrice(plan.usdPrice)}
+                          {currencyLoading ? (
+                            <span className="lp-price-skeleton" />
+                          ) : (
+                            localPrice(plan.usdPrice)
+                          )}
                         </div>
                         <div className="lp-plan-period">
                           {plan.usdPrice > 0 ? `/ ${plan.period}` : plan.period}
-                          {!currencyLoading && plan.usdPrice > 0 && !showUSD && currencyCode !== "USD" &&
+                          {!currencyLoading &&
+                            plan.usdPrice > 0 &&
+                            !showUSD &&
+                            currencyCode !== "USD" &&
                             ` · ≈ $${plan.usdPrice} USD`}
                         </div>
                         <div className="lp-plan-desc">{plan.desc}</div>
                         <ul className="lp-plan-features">
                           {plan.features.map((f) => (
-                            <li key={f} className="lp-plan-feature"><CheckCircle size={14} /> {f}</li>
+                            <li key={f} className="lp-plan-feature">
+                              <CheckCircle size={14} /> {f}
+                            </li>
                           ))}
                         </ul>
                         <button
@@ -870,16 +993,26 @@ const LandingPage = () => {
                 <div className="lp-industries-inner">
                   <div className="lp-industries-text">
                     <h2>26 industries. One marketplace.</h2>
-                    <p>Find trusted service providers across Gauteng, or list your own business and start getting clients.</p>
+                    <p>
+                      Find trusted service providers across Gauteng, or list
+                      your own business and start getting clients.
+                    </p>
                     <div style={{ marginTop: 20 }}>
-                      <button className="lp-btn lp-btn-dark" onClick={() => openModal("marketplace")}>
+                      <button
+                        className="lp-btn lp-btn-dark"
+                        onClick={() => openModal("marketplace")}
+                      >
                         Explore the marketplace <ChevronRight size={16} />
                       </button>
                     </div>
                   </div>
                   <div className="lp-pill-row">
                     {MARKET.map((m) => (
-                      <button key={m.title} className="lp-pill" onClick={() => openModal("marketplace")}>
+                      <button
+                        key={m.title}
+                        className="lp-pill"
+                        onClick={() => openModal("marketplace")}
+                      >
                         {m.emoji} {m.title}
                       </button>
                     ))}
@@ -890,12 +1023,20 @@ const LandingPage = () => {
               <section className="lp-cta">
                 <div className="lp-cta-card">
                   <h2>Ready to transform your billing?</h2>
-                  <p>Start your 14-day free trial today. No credit card required.</p>
+                  <p>
+                    Start your 14-day free trial today. No credit card required.
+                  </p>
                   <div className="lp-cta-btns">
-                    <button className="lp-btn lp-btn-dark lp-btn-lg" onClick={() => navigate("/register")}>
+                    <button
+                      className="lp-btn lp-btn-dark lp-btn-lg"
+                      onClick={() => navigate("/register")}
+                    >
                       Start free <ArrowRight size={16} />
                     </button>
-                    <button className="lp-btn lp-btn-light lp-btn-lg" onClick={() => scrollTo("pricing")}>
+                    <button
+                      className="lp-btn lp-btn-light lp-btn-lg"
+                      onClick={() => scrollTo("pricing")}
+                    >
                       See pricing
                     </button>
                   </div>
@@ -905,49 +1046,81 @@ const LandingPage = () => {
 
             {/* ── Right rail ── */}
             <aside className="gd-rail">
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                <button className="gd-ghost" onClick={() => open("login")}>Login</button>
-                <button className="lp-btn lp-btn-dark lp-btn-sm" onClick={() => open("register")}>Start free</button>
+              <div
+                style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
+              >
+                <button className="gd-ghost" onClick={() => open("login")}>
+                  Login
+                </button>
+                <button
+                  className="lp-btn lp-btn-dark lp-btn-sm"
+                  onClick={() => open("register")}
+                >
+                  Start free
+                </button>
               </div>
 
               <p className="gd-label">Our clients</p>
               <div className="gd-avatars">
-                {TESTIMONIALS.map((t) => <img key={t.name} src={t.image} alt="" />)}
+                {TESTIMONIALS.map((t) => (
+                  <img key={t.name} src={t.image} alt="" />
+                ))}
               </div>
 
               <p className="gd-label">Add quick invoice</p>
-              <form className="gd-input" onSubmit={(e) => { e.preventDefault(); open("register"); }}>
+              <form
+                className="gd-input"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  open("register");
+                }}
+              >
                 <input
                   value={quickName}
                   onChange={(e) => setQuickName(e.target.value)}
                   placeholder="Client name"
                   aria-label="Client name"
                 />
-                <button type="submit" aria-label="Create invoice">➤</button>
+                <button type="submit" aria-label="Create invoice">
+                  ➤
+                </button>
               </form>
 
               <p className="gd-label">What owners say</p>
               <p className="gd-quote">
                 “{q.text}”
-                <small>{q.name}, {q.role}</small>
+                <small>
+                  {q.name}, {q.role}
+                </small>
               </p>
               <div className="gd-dots">
                 {TESTIMONIALS.map((t, i) => (
-                  <button key={t.name} className={i === quote ? "on" : ""} onClick={() => setQuote(i)} aria-label={`Show testimonial ${i + 1}`} />
+                  <button
+                    key={t.name}
+                    className={i === quote ? "on" : ""}
+                    onClick={() => setQuote(i)}
+                    aria-label={`Show testimonial ${i + 1}`}
+                  />
                 ))}
               </div>
 
               <p className="gd-label">In numbers</p>
               <div className="gd-stats">
                 {METRICS.map((m) => (
-                  <button key={m.label} className="gd-stat" onClick={() => openModal("numbers")}>
+                  <button
+                    key={m.label}
+                    className="gd-stat"
+                    onClick={() => openModal("numbers")}
+                  >
                     <b>{m.value}</b>
                     <span>{m.label}</span>
                   </button>
                 ))}
               </div>
 
-              <button className="gd-add" onClick={() => open("register")}>+ Add new invoice</button>
+              <button className="gd-add" onClick={() => open("register")}>
+                + Add new invoice
+              </button>
             </aside>
           </div>
 
@@ -962,11 +1135,30 @@ const LandingPage = () => {
                 </p>
                 <div className="lp-footer-socials">
                   {[
-                    { icon: facebook, alt: "Facebook", href: "https://web.facebook.com/solidflo.saas" },
-                    { icon: twitter, alt: "Twitter", href: "https://x.com/solidflo_saas" },
-                    { icon: instagram, alt: "Instagram", href: "https://www.instagram.com/solidflo_saas?igsh=MTdwcHlxc2gyemFzdw==" },
+                    {
+                      icon: facebook,
+                      alt: "Facebook",
+                      href: "https://web.facebook.com/solidflo.saas",
+                    },
+                    {
+                      icon: twitter,
+                      alt: "Twitter",
+                      href: "https://x.com/solidflo_saas",
+                    },
+                    {
+                      icon: instagram,
+                      alt: "Instagram",
+                      href: "https://www.instagram.com/solidflo_saas?igsh=MTdwcHlxc2gyemFzdw==",
+                    },
                   ].map((s) => (
-                    <a key={s.alt} href={s.href} className="lp-footer-social" target="_blank" rel="noopener noreferrer" aria-label={s.alt}>
+                    <a
+                      key={s.alt}
+                      href={s.href}
+                      className="lp-footer-social"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.alt}
+                    >
                       <img src={s.icon} alt="" />
                     </a>
                   ))}
@@ -975,31 +1167,64 @@ const LandingPage = () => {
               <div>
                 <div className="lp-footer-col-title">Product</div>
                 <ul className="lp-footer-links">
-                  <li><button onClick={() => scrollTo("features")}>Features</button></li>
-                  <li><button onClick={() => scrollTo("pricing")}>Pricing</button></li>
-                  <li><button onClick={() => openModal("marketplace")}>Marketplace</button></li>
-                  <li><button onClick={() => openModal("numbers")}>Platform numbers</button></li>
+                  <li>
+                    <button onClick={() => scrollTo("features")}>
+                      Features
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => scrollTo("pricing")}>Pricing</button>
+                  </li>
+                  <li>
+                    <button onClick={() => openModal("marketplace")}>
+                      Marketplace
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => openModal("numbers")}>
+                      Platform numbers
+                    </button>
+                  </li>
                 </ul>
               </div>
               <div>
                 <div className="lp-footer-col-title">Company</div>
                 <ul className="lp-footer-links">
-                  {[["About", "/about"], ["Careers", "/careers"], ["Press Kit", "/press-kit"], ["Contact", "/contact"], ["Partners", "/partners"]].map(([l, p]) => (
-                    <li key={l}><button onClick={() => navigate(p)}>{l}</button></li>
+                  {[
+                    ["About", "/about"],
+                    ["Careers", "/careers"],
+                    ["Press Kit", "/press-kit"],
+                    ["Contact", "/contact"],
+                    ["Partners", "/partners"],
+                  ].map(([l, p]) => (
+                    <li key={l}>
+                      <button onClick={() => navigate(p)}>{l}</button>
+                    </li>
                   ))}
                 </ul>
               </div>
               <div>
                 <div className="lp-footer-col-title">Resources</div>
                 <ul className="lp-footer-links">
-                  {[["Help Center", "/help-center"], ["Blogs", "/blogs"], ["Tutorials", "/tutorials"], ["Community", "/community"], ["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"]].map(([l, p]) => (
-                    <li key={l}><button onClick={() => navigate(p)}>{l}</button></li>
+                  {[
+                    ["Help Center", "/help-center"],
+                    ["Blogs", "/blogs"],
+                    ["Tutorials", "/tutorials"],
+                    ["Community", "/community"],
+                    ["Privacy Policy", "/privacy"],
+                    ["Terms of Service", "/terms"],
+                  ].map(([l, p]) => (
+                    <li key={l}>
+                      <button onClick={() => navigate(p)}>{l}</button>
+                    </li>
                   ))}
                 </ul>
               </div>
             </div>
             <div className="lp-footer-bottom">
-              <span>© {new Date().getFullYear()} GerboAI. All rights reserved.</span>
+              <span>
+                © {new Date().getFullYear()} GerboAI. All rights reserved.
+              </span>
               <span>Modern Invoicing &amp; Billing</span>
             </div>
           </footer>
@@ -1010,11 +1235,20 @@ const LandingPage = () => {
 
         {/* ── Modals (unchanged content) ── */}
         {modal === "customers" && (
-          <Modal title="Loved by growing businesses" onClose={closeModal} subtitle={<p>See what our customers have to say about GerboAI.</p>}>
+          <Modal
+            title="Loved by growing businesses"
+            onClose={closeModal}
+            subtitle={<p>See what our customers have to say about GerboAI.</p>}
+          >
             <div className="lp-quotes">
               {TESTIMONIALS.map((t) => (
                 <figure key={t.name} className="lp-quote" style={{ margin: 0 }}>
-                  <blockquote className="lp-quote-text" style={{ margin: "0 0 20px" }}>“{t.text}”</blockquote>
+                  <blockquote
+                    className="lp-quote-text"
+                    style={{ margin: "0 0 20px" }}
+                  >
+                    “{t.text}”
+                  </blockquote>
                   <figcaption className="lp-quote-author">
                     <img src={t.image} alt="" />
                     <div>
@@ -1029,11 +1263,17 @@ const LandingPage = () => {
         )}
 
         {modal === "faq" && (
-          <Modal title="Frequently asked questions" onClose={closeModal} subtitle={<p>Everything you need to know about GerboAI.</p>}>
+          <Modal
+            title="Frequently asked questions"
+            onClose={closeModal}
+            subtitle={<p>Everything you need to know about GerboAI.</p>}
+          >
             <div className="lp-faq-list">
               {FAQS.map((f) => (
                 <details key={f.q} className="lp-faq-item">
-                  <summary>{f.q} <ChevronRight size={18} /></summary>
+                  <summary>
+                    {f.q} <ChevronRight size={18} />
+                  </summary>
                   <div className="lp-faq-a">{f.a}</div>
                 </details>
               ))}
@@ -1046,15 +1286,26 @@ const LandingPage = () => {
             wide
             title="Verified providers, every industry"
             onClose={closeModal}
-            subtitle={<p>Browse and book trusted service providers across Gauteng — or list your own business and start getting clients today.</p>}
+            subtitle={
+              <p>
+                Browse and book trusted service providers across Gauteng — or
+                list your own business and start getting clients today.
+              </p>
+            }
           >
             <div className="lp-market-grid">
               {MARKET.map((m) => (
-                <button key={m.title} className="lp-market-card" onClick={openMarket}>
+                <button
+                  key={m.title}
+                  className="lp-market-card"
+                  onClick={openMarket}
+                >
                   <span className="lp-market-emoji">{m.emoji}</span>
                   <div className="lp-market-title">{m.title}</div>
                   <div className="lp-market-desc">{m.desc}</div>
-                  <span className="lp-market-count">{m.count} provider{m.count !== 1 ? "s" : ""} listed</span>
+                  <span className="lp-market-count">
+                    {m.count} provider{m.count !== 1 ? "s" : ""} listed
+                  </span>
                 </button>
               ))}
             </div>
@@ -1062,7 +1313,13 @@ const LandingPage = () => {
               <button className="lp-btn lp-btn-dark" onClick={openMarket}>
                 Browse marketplace <ArrowRight size={15} />
               </button>
-              <button className="lp-btn lp-btn-light" onClick={() => { closeModal(); open("register"); }}>
+              <button
+                className="lp-btn lp-btn-light"
+                onClick={() => {
+                  closeModal();
+                  open("register");
+                }}
+              >
                 List my business
               </button>
             </div>
@@ -1070,7 +1327,12 @@ const LandingPage = () => {
         )}
 
         {modal === "numbers" && (
-          <Modal wide title="Numbers that speak for themselves" onClose={closeModal} subtitle={<p>Platform activity across GerboAI businesses.</p>}>
+          <Modal
+            wide
+            title="Numbers that speak for themselves"
+            onClose={closeModal}
+            subtitle={<p>Platform activity across GerboAI businesses.</p>}
+          >
             <div className="lp-metrics">
               {METRICS.map((m) => (
                 <div key={m.label} className="lp-metric">
@@ -1085,7 +1347,9 @@ const LandingPage = () => {
               <div key={r.label} className="lp-funnel-row">
                 <div className="lp-funnel-label">{r.label}</div>
                 <div className="lp-funnel-bar-wrap">
-                  <div className="lp-funnel-bar" style={{ width: `${r.pct}%` }}>{r.pct}%</div>
+                  <div className="lp-funnel-bar" style={{ width: `${r.pct}%` }}>
+                    {r.pct}%
+                  </div>
                 </div>
               </div>
             ))}
@@ -1099,9 +1363,18 @@ const LandingPage = () => {
           <button
             key={tab.id}
             className={`lp-bottom-tab${activeTab === tab.id ? " active" : ""}`}
-            onClick={() => { setActiveTab(tab.id); tab.action(); }}
+            onClick={() => {
+              setActiveTab(tab.id);
+              tab.action();
+            }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.8}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d={tab.d} />
             </svg>
             {tab.label}

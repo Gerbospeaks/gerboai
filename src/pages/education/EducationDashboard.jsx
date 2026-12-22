@@ -404,6 +404,11 @@ const CLASSES = [
   "Grade 5",
   "Grade 6",
   "Grade 7",
+  "Grade 8",
+  "Grade 9",
+  "Grade 10",
+  "Grade 11",
+  "Grade 12",
 ];
 
 const SUBJECT_ICONS = {
@@ -2970,6 +2975,11 @@ const HomeworkView = ({
                   "Grade 5",
                   "Grade 6",
                   "Grade 7",
+                  "Grade 8",
+                  "Grade 9",
+                  "Grade 10",
+                  "Grade 11",
+                  "Grade 12",
                 ].map((g) => (
                   <option key={g}>{g}</option>
                 ))}
@@ -3302,6 +3312,11 @@ const NoticesView = ({
                     "Grade 5 Parents",
                     "Grade 6 Parents",
                     "Grade 7 Parents",
+                    "Grade 8 Parents",
+                    "Grade 9 Parents",
+                    "Grade 10 Parents",
+                    "Grade 11 Parents",
+                    "Grade 12 Parents",
                     "Selected Parents",
                   ].map((r) => (
                     <option key={r}>{r}</option>
@@ -3410,6 +3425,16 @@ const NoticesView = ({
                       targets = targets.filter((s) => s.grade === "Grade 6");
                     else if (noticeForm.recipient === "Grade 7 Parents")
                       targets = targets.filter((s) => s.grade === "Grade 7");
+                    else if (noticeForm.recipient === "Grade 8 Parents")
+                      targets = targets.filter((s) => s.grade === "Grade 8");
+                    else if (noticeForm.recipient === "Grade 9 Parents")
+                      targets = targets.filter((s) => s.grade === "Grade 9");
+                    else if (noticeForm.recipient === "Grade 10 Parents")
+                      targets = targets.filter((s) => s.grade === "Grade 10");
+                    else if (noticeForm.recipient === "Grade 11 Parents")
+                      targets = targets.filter((s) => s.grade === "Grade 11");
+                    else if (noticeForm.recipient === "Grade 12 Parents")
+                      targets = targets.filter((s) => s.grade === "Grade 12");
                     const msg = encodeURIComponent(
                       `📚 *${noticeForm.title}*\n\n${noticeForm.message}\n\n_Sent by ${businessInfo?.name || "the school"}_`,
                     );

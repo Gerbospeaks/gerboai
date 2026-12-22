@@ -41,6 +41,11 @@ const GRADES = [
   "Grade 5",
   "Grade 6",
   "Grade 7",
+  "Grade 8",
+  "Grade 9",
+  "Grade 10",
+  "Grade 11",
+  "Grade 12",
 ];
 const TERMS = ["Term 1", "Term 2", "Term 3", "Term 4"];
 const TYPES = ["Test", "Assignment", "Project", "Exam", "Oral", "Practical"];

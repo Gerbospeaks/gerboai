@@ -700,6 +700,7 @@ const CURRICULUM = {
       },
     ],
   },
+  
 };
 
 const PHASE_CONFIG = {

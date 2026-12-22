@@ -96,6 +96,7 @@ const ROUTES: Record<string, Handler> = {
   '/generate-pdf': post(handleGeneratePdf),
   '/save-gateway-credentials': post(handleSaveGatewayCredentials),
   '/cleanup-expired': handleCleanupExpired,
+  '/ecocash': post(handleEcocash),
 };
 
 export default {
@@ -111,7 +112,75 @@ export default {
     ctx.waitUntil(deactivateExpiredListings(env).then((m) => console.log('cron cleanup:', m)));
   },
 };
+// ─────────────────────────────────────────────────────────────────────────────
+// EcoCash
+// ─────────────────────────────────────────────────────────────────────────────
+const ECOCASH_URL = 'https://developers.ecocash.co.zw/api/serviceRequest';
 
+// Only allow service types you actually use. Add others from the EcoCash docs.
+const ECOCASH_SERVICES = ['EXTERNALTRANSACTIONLOOKUP'];
+
+async function getGatewayCredentials(env: Env, uid: string, gatewayId: string): Promise<Record<string, string>> {
+  const url = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}/settings/paymentGateways`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${await getFirebaseToken(env)}` } });
+  if (res.status === 404) throw new HttpError(400, 'EcoCash is not configured');
+  if (!res.ok) {
+    console.error('gateway read failed:', res.status, await res.text());
+    throw new HttpError(502, 'Could not load credentials');
+  }
+  const doc = (await res.json()) as any;
+  const raw = doc?.fields?.[gatewayId]?.mapValue?.fields;
+  if (!raw) throw new HttpError(400, 'EcoCash is not configured');
+
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries<any>(raw)) {
+    if (typeof v?.stringValue !== 'string') continue;
+    out[k] = SENSITIVE_FIELDS.includes(k)
+      ? await decryptValue(v.stringValue, env.CREDENTIAL_ENCRYPTION_KEY)
+      : v.stringValue;
+  }
+  return out;
+}
+
+async function handleEcocash(request: Request, env: Env): Promise<Response> {
+  const { uid } = await requireUser(request, env.FIREBASE_PROJECT_ID);
+  const { serviceType, payload } = (await request.json()) as {
+    serviceType?: string;
+    payload?: Record<string, unknown>;
+  };
+
+  if (!serviceType || !ECOCASH_SERVICES.includes(serviceType)) {
+    throw new HttpError(400, `Unsupported serviceType. Allowed: ${ECOCASH_SERVICES.join(', ')}`);
+  }
+  if (payload !== undefined && (typeof payload !== 'object' || payload === null || Array.isArray(payload))) {
+    throw new HttpError(400, 'payload must be an object');
+  }
+
+  const creds = await getGatewayCredentials(env, uid, 'ecocash');
+  if (!creds.client_id || !creds.client_secret) throw new HttpError(400, 'EcoCash credentials incomplete');
+
+  const res = await fetch(ECOCASH_URL, {
+    method: 'POST',
+    headers: {
+      'X-Client-Id': creds.client_id,
+      'X-Client-Secret': creds.client_secret,
+      'Content-Type': 'application/json',
+    },
+    // serviceType last so callers can't override it via payload
+    body: JSON.stringify({ ...(payload ?? {}), serviceType }),
+    signal: AbortSignal.timeout(20000),
+  });
+
+  const text = await res.text();
+  let data: unknown;
+  try { data = JSON.parse(text); } catch { data = { raw: text.slice(0, 500) }; }
+
+  // Don't forward EcoCash's 401/403 as-is, or your app may think *its own* login expired.
+  if (res.status === 401 || res.status === 403) {
+    throw new HttpError(502, 'EcoCash rejected the saved credentials');
+  }
+  return json({ status: res.status, data }, res.ok ? 200 : 502);
+}
 // ─────────────────────────────────────────────────────────────────────────────
 // Uploads
 // ─────────────────────────────────────────────────────────────────────────────
